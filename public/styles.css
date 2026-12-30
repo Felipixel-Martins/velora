@@ -125,3 +125,21 @@ img{max-width:100%}*{box-sizing:border-box}body{overflow-x:hidden}
  .auth .hero h1{font-size:2.2rem}.panel{padding:26px}
 }
 .hero ul{display:flex;gap:28px;flex-wrap:wrap;list-style:none;padding:0}
+
+/* Momentos estilo stories */
+.moment-strip{display:flex;gap:16px;overflow-x:auto;padding:8px 2px 14px;scrollbar-width:none}
+.moment-strip::-webkit-scrollbar{display:none}
+.moment-dot{flex:0 0 auto;text-align:center;cursor:pointer;background:none;border:0;color:#d7dce3}
+.moment-ring{width:76px;height:76px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#e10600,#ff7a1a,#e10600);margin:0 auto 6px}
+.moment-ring img,.moment-ring video{width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid #050607;display:block}
+.moment-add .moment-ring{background:#232d39;display:grid;place-items:center;font-size:2rem;color:#fff}
+.moment-viewer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.94);display:grid;place-items:center}
+.moment-stage{width:min(430px,94vw);height:min(760px,92dvh);border-radius:22px;overflow:hidden;position:relative;background:#0a0e13}
+.moment-stage img,.moment-stage video{width:100%;height:100%;object-fit:cover}
+.moment-bar{position:absolute;top:12px;left:12px;right:12px;height:3px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.moment-bar i{display:block;height:100%;background:#fff;width:0;transition:width linear}
+.moment-meta{position:absolute;top:26px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;color:#fff;text-shadow:0 2px 10px #000}
+.moment-caption{position:absolute;left:16px;right:16px;bottom:18px;color:#fff;font-weight:700;text-shadow:0 2px 12px #000}
+.moment-close{background:rgba(0,0,0,.5);color:#fff;border:0;width:38px;height:38px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+.upload-drop{border:1.5px dashed #39465a;border-radius:18px;padding:30px;text-align:center;cursor:pointer;background:#0b0f14}
+.upload-drop:hover{border-color:#e10600}
