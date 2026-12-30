@@ -78,7 +78,7 @@ window.render=function(name){$('#view').innerHTML=views[name].html();
     const url=URL.createObjectURL(f);
     if(f.type.startsWith('video/')){const v=document.createElement('video');v.src=url;v.controls=true;v.playsInline=true;
      v.style.cssText='width:100%;max-height:420px;border-radius:16px';prev.appendChild(v);
-     v.onloadedmetadata=()=>{if(v.duration>30){msg.textContent='Vídeo com mais de 30 segundos: escolha um trecho mais curto.';media=null}
+     v.onloadedmetadata=()=>{if(v.duration>60){msg.textContent='Vídeo com mais de 60 segundos: escolha um trecho mais curto.';media=null}
       else{msg.textContent='Vídeo de '+Math.round(v.duration)+'s pronto para publicar.';
        const r=new FileReader();r.onload=()=>media={type:'video',src:r.result,duration:v.duration};r.readAsDataURL(f)}}}
     else{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');
@@ -87,7 +87,7 @@ window.render=function(name){$('#view').innerHTML=views[name].html();
       const src=c.toDataURL('image/jpeg',.82);media={type:'image',src};
       prev.innerHTML='<img src="'+src+'" style="width:100%;max-height:420px;object-fit:cover;border-radius:16px">';
       msg.textContent='Foto pronta para publicar.'};img.src=url}};
-   mf.onsubmit=e=>{e.preventDefault();if(!media){msg.textContent='Escolha uma foto ou vídeo de até 30 segundos.';return}
+   mf.onsubmit=e=>{e.preventDefault();if(!media){msg.textContent='Escolha uma foto ou vídeo de até 60 segundos.';return}
     const list=activeMoments();list.unshift({...media,caption:new FormData(mf).get('caption'),
      username:currentUser().username,at:Date.now()});
     try{store.save('moments',list)}catch(err){msg.textContent='Sem espaço no navegador para guardar: apague dados locais em Configurações.';return}
@@ -291,7 +291,7 @@ function momentStrip(){const ms=activeMoments();const u=currentUser();
    m.type==='video'?`<video src="${m.src}" muted playsinline></video>`:`<img src="${m.src}" alt="">`
  }</div><small>@${esc(m.username)}</small></button>`).join('')}</div>`}
 window.openMoment=function(i){const ms=activeMoments();const m=ms[i];if(!m)return;
- const secs=m.type==='video'?Math.min(30,m.duration||15):6;
+ const secs=m.type==='video'?Math.min(60,m.duration||15):6;
  const el=document.createElement('div');el.className='moment-viewer';
  el.innerHTML=`<div class="moment-stage"><div class="moment-bar"><i></i></div>
  <div class="moment-meta"><strong>@${esc(m.username)}</strong><button class="moment-close" aria-label="Fechar">✕</button></div>
@@ -305,7 +305,7 @@ window.openMoment=function(i){const ms=activeMoments();const m=ms[i];if(!m)retur
  el.onclick=e=>{if(e.target===el)close()};}
 views.momentos={label:'Momentos',html:()=>{const ms=activeMoments();return `
  <h2 class="section-title">Momentos</h2>
- <p style="color:#9aa3ae">Fotos e vídeos de até 30 segundos da estrada, visíveis por 24 horas para a comunidade.</p>
+ <p style="color:#9aa3ae">Fotos e vídeos de até 60 segundos da estrada, visíveis por 24 horas para a comunidade.</p>
  ${momentStrip()}
  <form class="card inline-form" id="moment-form"><h3>Publicar momento</h3>
  <label class="upload-drop">📷 Toque para escolher foto ou vídeo curto
