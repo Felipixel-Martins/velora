@@ -44,6 +44,15 @@ aside .logo-sm,aside .ghost{display:none}nav{grid-auto-flow:column;overflow-x:au
 .panel .hint{text-align:center}.tabs{background:rgba(255,255,255,.06)}
 #google{background:#fff;color:#111;border-color:#fff;font-weight:700}
 @media(max-width:820px){.panel{margin:18px}.hero{padding:36px 24px 4px}}
+
+/* Login em tela cheia, sem scroll e sem a plataforma aparecendo atrás */
+[hidden]{display:none!important}
+html,body{height:100%}
+.auth{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+.hero{overflow:hidden}.panel{max-height:calc(100dvh - 64px);overflow-y:auto;scrollbar-width:none}
+.panel::-webkit-scrollbar{display:none}
+@media(max-width:820px){.auth{grid-template-rows:auto 1fr}.hero{padding:22px 22px 0}.hero .logo{width:190px}
+.hero h1{font-size:1.7rem;margin:12px 0 6px}.hero p,.hero ul{display:none}.panel{margin:14px;max-height:none}}
 </style>
 </head>
 <body>
@@ -102,6 +111,6 @@ aside .logo-sm,aside .ghost{display:none}nav{grid-auto-flow:column;overflow-x:au
     <section id="view"></section>
   </main>
 </div>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
