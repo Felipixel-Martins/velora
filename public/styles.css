@@ -124,3 +124,4 @@ img{max-width:100%}*{box-sizing:border-box}body{overflow-x:hidden}
  .auth .hero{padding:40px}.auth .hero .logo{width:min(340px,60vw)}
  .auth .hero h1{font-size:2.2rem}.panel{padding:26px}
 }
+.hero ul{display:flex;gap:28px;flex-wrap:wrap;list-style:none;padding:0}
