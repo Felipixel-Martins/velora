@@ -5,7 +5,7 @@
       <stop offset=".55" stop-color="#6f7785"/><stop offset="1" stop-color="#eef1f5"/>
     </linearGradient>
   </defs>
-  <rect width="1200" height="520" fill="#050607"/>
+  
   <path d="M600 70 L690 250 L735 150 L790 150 L650 420 L550 420 L410 150 L470 150 L515 250 Z" fill="url(#chrome)"/>
   <path d="M600 70 L690 250 L650 420 L600 300 Z" fill="#e10600"/>
   <text x="600" y="478" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800" letter-spacing="18" fill="#f5f6f7">VELORA</text>
