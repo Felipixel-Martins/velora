@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-label="VELORA — The Automotive Universe">
+  <defs>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c7ccd4"/>
+      <stop offset=".55" stop-color="#6f7785"/><stop offset="1" stop-color="#eef1f5"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="520" fill="#050607"/>
+  <path d="M600 70 L690 250 L735 150 L790 150 L650 420 L550 420 L410 150 L470 150 L515 250 Z" fill="url(#chrome)"/>
+  <path d="M600 70 L690 250 L650 420 L600 300 Z" fill="#e10600"/>
+  <text x="600" y="478" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800" letter-spacing="18" fill="#f5f6f7">VELORA</text>
+</svg>
