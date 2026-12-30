@@ -8,12 +8,60 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main>
-  <img class="logo" src="brand/velora.svg" alt="VELORA — The Automotive Universe">
-  <h1>Mais que máquinas.<br><span>Uma comunidade em movimento.</span></h1>
-  <p>Garagem virtual com QR Code, eventos com rota automática, lives de eventos do Brasil e dos EUA, comunidade e marketplace.</p>
-  <p id="api-status" class="status">Verificando a API…</p>
-</main>
+<div id="auth" class="auth">
+  <section class="hero">
+    <img src="brand/velora.svg" alt="VELORA" class="logo">
+    <h1>Mais que máquinas.<br><span>Uma comunidade em movimento.</span></h1>
+    <p>Garagem virtual com QR Code, eventos com rota automática, lives de eventos do Brasil e dos EUA, comunidade e marketplace.</p>
+    <ul>
+      <li>Sua garagem, suas fotos, seu QR Code</li>
+      <li>Eventos reais, com fonte e rota</li>
+      <li>Nada fake: a plataforma começa limpa</li>
+    </ul>
+  </section>
+  <section class="panel">
+    <div class="tabs">
+      <button id="tab-login" class="active" type="button">Entrar</button>
+      <button id="tab-register" type="button">Criar conta</button>
+    </div>
+    <form id="form-login">
+      <h2>Bem-vindo de volta</h2>
+      <label>E-mail ou @usuário<input name="identifier" required autocomplete="username" placeholder="voce@email.com"></label>
+      <label>Senha<input name="password" type="password" required autocomplete="current-password" placeholder="Sua senha"></label>
+      <button class="primary" type="submit">Entrar na VELORA</button>
+      <button class="ghost" type="button" id="google">Continuar com Google</button>
+      <p class="hint" id="google-hint"></p>
+      <p class="error" id="login-error"></p>
+    </form>
+    <form id="form-register" hidden>
+      <h2>Crie sua conta</h2>
+      <label>Nome<input name="name" required autocomplete="name" placeholder="Seu nome"></label>
+      <label>@usuário<input name="username" required pattern="[a-zA-Z0-9_.]{3,30}" placeholder="seu.usuario"></label>
+      <label>E-mail<input name="email" type="email" required autocomplete="email" placeholder="voce@email.com"></label>
+      <div class="row">
+        <label>Cidade<input name="city" placeholder="Sua cidade"></label>
+        <label>UF<input name="state" maxlength="2" placeholder="SC"></label>
+      </div>
+      <label>Senha<input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label>
+      <label class="check"><input type="checkbox" required> Aceito os termos e a política de privacidade (LGPD)</label>
+      <button class="primary" type="submit">Criar conta e entrar</button>
+      <p class="error" id="register-error"></p>
+    </form>
+    <p class="hint">Nesta fase no GitHub Pages, sua conta fica salva neste navegador. O cadastro multiusuário entra com o Supabase.</p>
+  </section>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside>
+    <img src="brand/velora.svg" alt="VELORA" class="logo-sm">
+    <nav id="nav"></nav>
+    <button id="logout" class="ghost" type="button">Sair</button>
+  </aside>
+  <main>
+    <header><div><strong id="hello"></strong><small id="handle"></small></div><span class="badge">VELORA</span></header>
+    <section id="view"></section>
+  </main>
+</div>
 <script src="app.js"></script>
 </body>
 </html>
