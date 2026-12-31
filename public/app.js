@@ -444,7 +444,7 @@ showApp();
 
 /* Editor de Momento tela cheia, estilo stories */
 (function(){
- let file=null,ov={x:50,y:50,size:34,font:'Inter,Arial',color:'#ffffff'},filter='none',panel='';
+ let file=null,zoom=1,panX=0,panY=0,ov={x:50,y:50,size:34,font:'Inter,Arial',color:'#ffffff'},filter='none',panel='';
  function openEditor(){
   const ed=document.createElement('div');ed.className='story-editor';ed.id='story-editor';
   ed.innerHTML=`<div class="story-stage">
@@ -475,7 +475,19 @@ showApp();
   ed.querySelector('.story-close').onclick=()=>ed.remove();
   input.onchange=()=>{file=input.files[0];if(!file)return;const url=URL.createObjectURL(file);
    media.innerHTML=file.type.startsWith('video')?`<video src="${url}" autoplay muted loop playsinline></video>`:`<img src="${url}">`;
-   empty.hidden=true};
+   empty.hidden=true;zoom=1;panX=0;panY=0;applyTransform()};
+  const applyTransform=()=>{const m=media.querySelector('img,video');
+   if(m)m.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`};
+  let drag=null,pinch=0;
+  media.onpointerdown=e=>{drag={x:e.clientX-panX,y:e.clientY-panY}};
+  media.onpointermove=e=>{if(!drag)return;panX=e.clientX-drag.x;panY=e.clientY-drag.y;applyTransform()};
+  media.onpointerup=media.onpointerleave=()=>drag=null;
+  media.onwheel=e=>{e.preventDefault();zoom=Math.min(4,Math.max(1,zoom+(e.deltaY<0?.12:-.12)));applyTransform()};
+  media.ontouchmove=e=>{if(e.touches.length===2){e.preventDefault();
+   const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+   if(pinch)zoom=Math.min(4,Math.max(1,zoom*d/pinch));pinch=d;applyTransform()}};
+  media.ontouchend=()=>pinch=0;
+  media.ondblclick=()=>{zoom=zoom>1?1:2;if(zoom===1){panX=0;panY=0}applyTransform()};
   ed.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{
    panel=panel===b.dataset.panel?'':b.dataset.panel;pan.hidden=!panel;if(!panel)return;
    if(panel==='text')pan.innerHTML=`<input type="text" placeholder="Escreva sobre a imagem">
