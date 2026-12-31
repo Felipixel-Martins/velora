@@ -382,3 +382,6 @@ documentados e aguardam ativação — nenhum deles é simulado.
 
 ### Próximas fases
 - Login Google, detecção automática de live do canal do usuário, música licenciada nos Momentos, domínio próprio e revisão jurídica/LGPD
+
+### Regra permanente — eventos e lives reais
+Sempre que atualizar eventos ou lives, buscar na fonte oficial: localização real, data e horário reais, imagem e capa reais do evento/transmissão. Nada inventado; sem fonte verificável, não publicar como confirmado.
