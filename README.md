@@ -344,3 +344,12 @@ documentados e aguardam ativação — nenhum deles é simulado.
 *Sua garagem. Sua comunidade. Sua estrada.*
 
 </div>
+
+## Atualização — 31/12/2026
+
+- Supabase gratuito ligado à versão pública: contas, perfis e Momentos na nuvem.
+- Momentos estilo stories: foto/vídeo até 60 segundos, 24 horas, entre contas.
+- Editor em tela cheia 9:16: arrastar e zoom na imagem, texto arrastável com tamanho, fonte, cor e emojis, efeitos e legenda sobre a mídia.
+- Menu do Momento: editar legenda, excluir, salvar e visualizações (quem viu, com horário), com tabela `moment_views`.
+- Responsividade auditada para celular, tablet e PC, incluindo login e todas as seções.
+- Música nos Momentos e login Google seguem como próximas fases documentadas.
