@@ -306,7 +306,11 @@ Object.assign(views,{
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
 <button class="primary" onclick="startCam('environment')">📷 Câmera traseira</button>
 <button class="ghost" onclick="startCam('user')">🤳 Câmera frontal</button>
-<button class="primary" onclick="goLive()">🔴 Entrar ao vivo</button></div>
+<button class="primary" onclick="goLive()">🔴 Entrar ao vivo</button>
+<button class="ghost" onclick="toggleMic()">🎙️ Microfone</button>
+<button class="ghost" onclick="toggleCam()">📷 Câmera</button>
+<button class="ghost" onclick="endLive()" style="border-color:#e10600;color:#ff6b61">⏹ Encerrar live</button>
+<span id="ls-viewers" class="hint"></span></div>
 <video id="ls-video" autoplay muted playsinline style="width:100%;border-radius:16px;background:#000;aspect-ratio:16/9"></video>
 <div id="ls-embed"></div>
 <iframe id="ls-map" style="width:100%;height:260px;border:0;border-radius:16px;margin-top:12px" loading="lazy"></iframe>
@@ -618,3 +622,10 @@ window.deleteVehicle=name=>{if(!confirm('Excluir '+name+' da garagem?'))return;
  store.save('vehicles',store.data('vehicles',[]).filter(x=>x.name!==name));render('garagem')};
 
 window.toggleMapCountry=()=>{window._mapCountry=window._mapCountry==='US'?'BR':'US';const us=window._mapCountry==='US';document.getElementById('map-knob').style.left=us?'35px':'3px';document.getElementById('map-grid').innerHTML=EVENTS.filter(e=>us?/FL|TX|EUA/.test(e.place):!/FL|TX|EUA/.test(e.place)).map(e=>`<article class="card"><h3>${e.name}</h3><p>${e.place}</p><button class="primary" onclick="window.open('${route(e.place)}','_blank')">Traçar rota</button><button class="ghost" onclick="window.open('${waze(e.place)}','_blank')">Waze</button></article>`).join('')};
+
+window.toggleMic=()=>{if(window._lkRoom)window._lkRoom.localParticipant.setMicrophoneEnabled(!window._lkRoom.localParticipant.isMicrophoneEnabled)};
+window.toggleCam=()=>{if(window._lkRoom)window._lkRoom.localParticipant.setCameraEnabled(!window._lkRoom.localParticipant.isCameraEnabled)};
+window.endLive=()=>{if(window._lkRoom){window._lkRoom.disconnect();window._lkRoom=null}
+ const v=document.getElementById('ls-video');if(v&&v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());
+ document.getElementById('ls-chat').innerHTML+='<p>⏹ Live encerrada. Obrigado por assistir na VELORA!</p>'};
+setInterval(()=>{const el=document.getElementById('ls-viewers');if(el&&window._lkRoom)el.textContent='👁 '+(window._lkRoom.remoteParticipants.size+1)+' na sala'},2000);
