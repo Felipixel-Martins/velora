@@ -350,18 +350,44 @@ function momentStrip(){const ms=activeMoments();const u=currentUser();
    m.type==='video'?`<video src="${m.src}" muted playsinline></video>`:`<img src="${m.src}" alt="">`
  }</div><small>@${esc(m.username)}</small></button>`).join('')}</div>`}
 window.openMoment=function(i){const ms=activeMoments();const m=ms[i];if(!m)return;
+ const mine=m.id&&m.user_id===localStorage.getItem('velora_sb_uid');
+ if(m.id&&!mine&&sbToken())sbFetch('/rest/v1/moment_views',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({moment_id:m.id,viewer_id:localStorage.getItem('velora_sb_uid'),viewer_username:currentUser().username})}).catch(()=>{});
  const secs=m.type==='video'?Math.min(60,m.duration||15):6;
  const el=document.createElement('div');el.className='moment-viewer';
  el.innerHTML=`<div class="moment-stage"><div class="moment-bar"><i></i></div>
- <div class="moment-meta"><strong>@${esc(m.username)}</strong><button class="moment-close" aria-label="Fechar">✕</button></div>
+ <div class="moment-meta"><strong>@${esc(m.username)}</strong><span><button class="moment-close" id="mv-menu" aria-label="Opções">•••</button>
+ <button class="moment-close" aria-label="Fechar">✕</button></span></div>
  ${m.type==='video'?`<video src="${m.src}" autoplay playsinline></video>`:`<img src="${m.src}" alt="">`}
- ${m.overlay?`<div class="moment-overlay">${esc(m.overlay)}</div>`:''}${m.caption?`<div class="moment-caption">${esc(m.caption)}</div>`:''}</div>`;
+ ${m.overlay?`<div class="moment-overlay">${esc(m.overlay)}</div>`:''}${m.caption?`<div class="moment-caption">${esc(m.caption)}</div>`:''}
+ ${mine?`<button class="mv-views-btn" id="mv-views">👁 Visualizações</button>`:''}
+ <div class="mv-sheet" id="mv-sheet" hidden></div></div>`;
  document.body.appendChild(el);
  const bar=el.querySelector('.moment-bar i');requestAnimationFrame(()=>{bar.style.transitionDuration=secs+'s';bar.style.width='100%'});
+ let t=setTimeout(()=>{close();if(i+1<ms.length)openMoment(i+1)},secs*1000);
  const close=()=>{clearTimeout(t);el.remove()};
- const t=setTimeout(()=>{close();if(i+1<ms.length)openMoment(i+1)},secs*1000);
- el.querySelector('.moment-close').onclick=close;
- el.onclick=e=>{if(e.target===el)close()};}
+ const pause=()=>clearTimeout(t);
+ el.querySelectorAll('.moment-close')[1].onclick=close;
+ el.onclick=e=>{if(e.target===el)close()};
+ const sheet=el.querySelector('#mv-sheet');
+ async function showViews(){pause();sheet.hidden=false;sheet.innerHTML='<h4>Quem visualizou</h4><p>Carregando...</p>';
+  try{const rows=await sbFetch('/rest/v1/moment_views?moment_id=eq.'+m.id+'&select=viewer_username,created_at&order=created_at.desc');
+   sheet.innerHTML='<h4>👁 '+rows.length+' visualização(ões)</h4>'+(rows.length?rows.map(r=>'<p>@'+esc(r.viewer_username)+' · '+new Date(r.created_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</p>').join(''):'<p>Ninguém visualizou ainda.</p>')}
+  catch(e){sheet.innerHTML='<p>Visualizações ainda não ativadas no banco.</p>'}}
+ el.querySelector('#mv-menu').onclick=()=>{pause();sheet.hidden=!sheet.hidden;
+  sheet.innerHTML=`<h4>Opções do Momento</h4>
+  ${mine?`<button id="mv-edit">✎ Editar legenda</button><button id="mv-del">🗑 Excluir</button><button id="mv-see">👁 Visualizações</button>`:''}
+  <button id="mv-save">⬇ Salvar no aparelho</button>`;
+  const ed=sheet.querySelector('#mv-edit');if(ed)ed.onclick=()=>{close();editMoment(m.id)};
+  const del=sheet.querySelector('#mv-del');if(del)del.onclick=()=>{close();deleteMoment(m.id)};
+  const see=sheet.querySelector('#mv-see');if(see)see.onclick=showViews;
+  sheet.querySelector('#mv-save').onclick=async()=>{const b=await (await fetch(m.src)).blob();
+   const a=document.createElement('a');a.href=URL.createObjectURL(b);
+   a.download='velora-momento.'+(m.type==='video'?'mp4':'jpg');a.click()}};
+ const vb=el.querySelector('#mv-views');if(vb)vb.onclick=showViews;
+ let startY=null;
+ el.addEventListener('touchstart',e=>startY=e.touches[0].clientY,{passive:true});
+ el.addEventListener('touchend',e=>{if(startY===null)return;const dy=e.changedTouches[0].clientY-startY;
+  if(mine&&dy<-60)showViews(); if(dy>90)close(); startY=null},{passive:true});}
 views.momentos={label:'Momentos',html:()=>{const ms=activeMoments();return `
  <h2 class="section-title">Momentos</h2>
  <p style="color:#9aa3ae">Fotos e vídeos de até 60 segundos da estrada, visíveis por 24 horas para a comunidade.</p>
