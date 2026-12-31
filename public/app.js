@@ -208,7 +208,7 @@ function vehicleCard(c){const target=c.qrTarget==='perfil'?location.origin+'/?pe
  return `<article class="card"><h3>${esc(c.name)}</h3><p>${esc(c.brand)} ${esc(c.year)}</p>
  ${c.photo?`<img src="${c.photo}" alt="${esc(c.name)}" style="width:100%;border-radius:12px">`:''}
  <p><img src="${qr}" alt="QR Code do veículo" width="120" height="120" style="background:#fff;padding:6px;border-radius:10px"></p>
- <p class="hint">QR Code aponta para: <b>${c.qrTarget==='perfil'?'meu perfil':'este veículo'}</b></p><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','carro')">QR → Veículo</button><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','perfil')">QR → Perfil</button><button class="primary" onclick="downloadQr('${c.name.replace(/'/g,'')}')">⬇ Baixar cartão QR para imprimir</button></article>`}
+ <p class="hint">QR Code aponta para: <b>${c.qrTarget==='perfil'?'meu perfil':'este veículo'}</b></p><button class="ghost" onclick="editVehicle('${c.name.replace(/'/g,'')}')">✏️ Editar</button><button class="ghost" onclick="deleteVehicle('${c.name.replace(/'/g,'')}')">🗑️ Excluir</button><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','carro')">QR → Veículo</button><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','perfil')">QR → Perfil</button><button class="primary" onclick="downloadQr('${c.name.replace(/'/g,'')}')">⬇ Baixar cartão QR para imprimir</button></article>`}
 views.garagem.html=()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Minha Garagem</h2>
  <form class="card inline-form" id="car-form"><h3>Adicionar veículo</h3>
  <label>Nome do veículo<input name="name" required placeholder="Ex.: Meu projeto"></label>
@@ -571,3 +571,11 @@ window.downloadQr=name=>{const cars=store.data('vehicles',[]);const c=cars.find(
  tpl.onload=draw;img.onload=draw;
  tpl.crossOrigin='anonymous';tpl.src='https://xtxyktsagekwsffzfaef.supabase.co/storage/v1/object/public/moments/a61195c7-db95-4c02-b2b7-62f58c743f3e/qr-card.png';
  img.src='https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=10&data='+encodeURIComponent(target)};
+
+window.editVehicle=name=>{const cars=store.data('vehicles',[]);const c=cars.find(x=>x.name===name);if(!c)return;
+ const n=prompt('Nome do veículo',c.name);if(n===null)return;
+ const b=prompt('Marca',c.brand||'');if(b===null)return;
+ const y=prompt('Ano',c.year||'');if(y===null)return;
+ c.name=n.trim()||c.name;c.brand=b;c.year=y;store.save('vehicles',cars);render('garagem')};
+window.deleteVehicle=name=>{if(!confirm('Excluir '+name+' da garagem?'))return;
+ store.save('vehicles',store.data('vehicles',[]).filter(x=>x.name!==name));render('garagem')};
