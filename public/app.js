@@ -297,9 +297,9 @@ Object.assign(views,{
   ${pills(['Ao vivo agora','Lives de eventos','Transmitir'])}
   <div class="notice"><div><h3>Grade automática diária — Brasil e EUA</h3>
   <p>Só entram transmissões oficiais verificáveis (YouTube/Twitch do evento); sem link oficial, a grade fica vazia — nada é inventado nem retransmitido sem permissão.</p></div></div>
-  <div class="grid" id="yt-lives"><p style="color:#9aa3ae">Buscando lives ao vivo…</p></div><script>loadYtLives()</script>${pills(['Todos','Brasil','EUA'])}${pills(['Todas','Encontros','Corrida','Drift','Arrancada','Track Day','Exposição','Rally','Motoclubes'])}
+  <h3 class="live-section-title">🔴 Ao vivo agora</h3><p class="live-section-sub">Transmissões automotivas acontecendo neste momento</p><div class="grid" id="yt-lives"><p style="color:#9aa3ae">Buscando lives ao vivo…</p></div><script>loadYtLives()</script>${pills(['Todos','Brasil','EUA'])}${pills(['Todas','Encontros','Corrida','Drift','Arrancada','Track Day','Exposição','Rally','Motoclubes'])}
   
-<div class="card" id="live-studio"><h3>🎥 Transmitir ao vivo na VELORA</h3>
+<h3 class="live-section-title">🎥 Seu estúdio</h3><p class="live-section-sub">Transmita direto da VELORA ou cole o link da sua live</p><div class="card" id="live-studio"><h3>🎥 Transmitir ao vivo na VELORA</h3>
 <label>Título da live<input id="ls-title" placeholder="Ex.: Drift em Balneário Camboriú"></label>
 <div class="row"><label>Cidade<input id="ls-city" placeholder="Balneário Camboriú/SC"></label>
 <label>Local do evento<input id="ls-place" placeholder="Speedway Music Park"></label></div>
