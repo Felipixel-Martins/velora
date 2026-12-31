@@ -47,3 +47,18 @@ create policy "registrar minha visualizacao" on public.moment_views
 create policy "dono ve visualizacoes" on public.moment_views
   for select using (exists (select 1 from public.moments m
     where m.id = moment_id and m.user_id = auth.uid()));
+
+create table if not exists public.vehicles (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  username text not null,
+  name text not null,
+  brand text, year text, photo_url text, mods text, price text,
+  qr_target text default 'carro',
+  created_at timestamptz default now()
+);
+alter table public.vehicles enable row level security;
+create policy "veiculos publicos" on public.vehicles for select using (true);
+create policy "criar proprio veiculo" on public.vehicles for insert with check (auth.uid() = user_id);
+create policy "editar proprio veiculo" on public.vehicles for update using (auth.uid() = user_id);
+create policy "excluir proprio veiculo" on public.vehicles for delete using (auth.uid() = user_id);
