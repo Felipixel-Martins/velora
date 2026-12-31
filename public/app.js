@@ -306,7 +306,8 @@ Object.assign(views,{
  mapa:{label:'📍 Mapa',html:()=>`<h2 class="section-title">Mapa Automotivo</h2>
   <p style="color:#9aa3ae">Eventos e transmissões ao vivo pelo Brasil. Toque em um marcador ou na lista.</p>
   ${pills(['Tudo','Eventos','Lives'])}
-  <div class="grid">${EVENTS.map(e=>`<article class="card"><h3>${e.name}</h3><p>${e.place}</p>
+  <div style="display:flex;align-items:center;gap:12px;margin:14px 0"><b>🇧🇷 Brasil</b><button onclick="toggleMapCountry()" style="width:64px;height:32px;border-radius:99px;border:1px solid #333;background:#1a1f26;position:relative;cursor:pointer"><span id="map-knob" style="position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#e10600;transition:.25s"></span></button><b>🇺🇸 EUA</b></div>
+  <div class="grid" id="map-grid">${EVENTS.filter(e=>!/FL|TX|EUA/.test(e.place)).map(e=>`<article class="card"><h3>${e.name}</h3><p>${e.place}</p>
   <button class="primary" onclick="window.open('${route(e.place)}','_blank')">Traçar rota</button>
   <button class="ghost" onclick="window.open('${waze(e.place)}','_blank')">Waze</button></article>`).join('')}</div>`},
  livemap:{label:'🌐 Live Map',html:()=>`<h2 class="section-title">Live Map</h2>
@@ -579,3 +580,5 @@ window.editVehicle=name=>{const cars=store.data('vehicles',[]);const c=cars.find
  c.name=n.trim()||c.name;c.brand=b;c.year=y;store.save('vehicles',cars);render('garagem')};
 window.deleteVehicle=name=>{if(!confirm('Excluir '+name+' da garagem?'))return;
  store.save('vehicles',store.data('vehicles',[]).filter(x=>x.name!==name));render('garagem')};
+
+window.toggleMapCountry=()=>{window._mapCountry=window._mapCountry==='US'?'BR':'US';const us=window._mapCountry==='US';document.getElementById('map-knob').style.left=us?'35px':'3px';document.getElementById('map-grid').innerHTML=EVENTS.filter(e=>us?/FL|TX|EUA/.test(e.place):!/FL|TX|EUA/.test(e.place)).map(e=>`<article class="card"><h3>${e.name}</h3><p>${e.place}</p><button class="primary" onclick="window.open('${route(e.place)}','_blank')">Traçar rota</button><button class="ghost" onclick="window.open('${waze(e.place)}','_blank')">Waze</button></article>`).join('')};
