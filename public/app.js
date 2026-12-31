@@ -441,3 +441,71 @@ views.momentos={label:'Momentos',html:()=>{const ms=activeMoments();return `
 
 $('#nav').innerHTML=['discover','garagem','explorar','eventos','lives','mapa','livemap','comunidade','marketplace','organizador','configuracoes'].map(k=>[k,views[k]]).map(([k,v])=>`<button data-view="${k}" onclick="render('${k}')">${v.label}</button>`).join('');
 showApp();
+
+/* Editor de Momento tela cheia, estilo stories */
+(function(){
+ let file=null,ov={x:50,y:50,size:34,font:'Inter,Arial',color:'#ffffff'},filter='none',panel='';
+ function openEditor(){
+  const ed=document.createElement('div');ed.className='story-editor';ed.id='story-editor';
+  ed.innerHTML=`<div class="story-stage">
+   <div class="story-media"></div>
+   <div class="story-empty"><div><button class="story-pick" type="button">+</button>
+   <h3>Seu Momento</h3><p>Toque no botão para escolher foto ou vídeo de até 60 segundos.</p></div></div>
+   <div class="story-text" hidden></div>
+   <div class="story-top">
+     <button class="story-close" type="button">×</button>
+     <button data-panel="text" type="button" title="Texto">Aa</button>
+     <button data-panel="emoji" type="button" title="Emojis">😊</button>
+     <button data-panel="effects" type="button" title="Efeitos">✨</button>
+     <button data-panel="music" type="button" title="Música">♪</button>
+   </div>
+   <div class="story-panel" hidden></div>
+   <div class="story-bottom">
+     <input class="story-caption" placeholder="Legenda do Momento">
+     <button class="story-send" type="button" title="Publicar">➜</button>
+   </div>
+   <input type="file" accept="image/*,video/*" hidden>
+  </div>`;
+  document.body.appendChild(ed);
+  const input=ed.querySelector('input[type=file]'),media=ed.querySelector('.story-media'),
+   empty=ed.querySelector('.story-empty'),txt=ed.querySelector('.story-text'),pan=ed.querySelector('.story-panel');
+  const paint=()=>{txt.style.left=ov.x+'%';txt.style.top=ov.y+'%';txt.style.fontSize=ov.size+'px';
+   txt.style.fontFamily=ov.font;txt.style.color=ov.color;txt.hidden=!txt.textContent};
+  ed.querySelector('.story-pick').onclick=()=>input.click();
+  ed.querySelector('.story-close').onclick=()=>ed.remove();
+  input.onchange=()=>{file=input.files[0];if(!file)return;const url=URL.createObjectURL(file);
+   media.innerHTML=file.type.startsWith('video')?`<video src="${url}" autoplay muted loop playsinline></video>`:`<img src="${url}">`;
+   empty.hidden=true};
+  ed.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{
+   panel=panel===b.dataset.panel?'':b.dataset.panel;pan.hidden=!panel;if(!panel)return;
+   if(panel==='text')pan.innerHTML=`<input type="text" placeholder="Escreva sobre a imagem">
+     <input type="range" min="16" max="64" value="${ov.size}" style="width:100%;accent-color:#e10600">
+     <div class="overlay-colors">${['#ffffff','#e10600','#ffd60a','#00e5ff','#7CFC00','#ff7ac8','#000000'].map(c=>`<button type="button" data-c="${c}" style="background:${c};width:34px;height:34px;border-radius:50%;border:2px solid #fff3"></button>`).join('')}</div>
+     <div class="moment-effects">${[['Moderna','Inter,Arial'],['Racing',"'Space Grotesk',Arial"],['Clássica','Georgia,serif'],['Divertida',"'Comic Sans MS',cursive"],['Mono',"'Courier New',monospace"]].map(f=>`<button type="button" class="pill" data-f="${f[1]}">${f[0]}</button>`).join('')}</div>`;
+   if(panel==='emoji')pan.innerHTML=`<div class="overlay-emojis">${['🔥','🏎️','🏍️','💨','❤️','😎','🚦','🏁','⚡','🌙'].map(e=>`<button type="button" class="pill" data-e="${e}">${e}</button>`).join('')}</div>`;
+   if(panel==='effects')pan.innerHTML=`<div class="moment-effects">${[['Original','none'],['Racing','contrast(1.25) saturate(1.4)'],['Noturno','brightness(.75) contrast(1.2)'],['Cromo','grayscale(.7) contrast(1.2)'],['Sunset','sepia(.45) saturate(1.5) hue-rotate(-12deg)'],['P&B','grayscale(1)']].map(f=>`<button type="button" class="pill" data-filter="${f[1]}">${f[0]}</button>`).join('')}</div>`;
+   if(panel==='music')pan.innerHTML=`<p class="hint">Música nos Momentos entra na próxima fase, com catálogo licenciado. Por enquanto, capricha no texto e nos efeitos. 🎵</p>`;
+   const ti=pan.querySelector('input[type=text]');
+   if(ti){ti.value=txt.textContent;ti.oninput=()=>{txt.textContent=ti.value;paint()};ti.focus()}
+   const rg=pan.querySelector('input[type=range]');if(rg)rg.oninput=()=>{ov.size=+rg.value;paint()};
+   pan.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{ov.color=x.dataset.c;paint()});
+   pan.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{ov.font=x.dataset.f;paint()});
+   pan.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{txt.textContent+=x.dataset.e;paint()});
+   pan.querySelectorAll('[data-filter]').forEach(x=>x.onclick=()=>{filter=x.dataset.filter;
+    const m=media.querySelector('img,video');if(m)m.style.filter=filter});
+  });
+  txt.onpointerdown=e=>{txt.setPointerCapture(e.pointerId);
+   const move=ev=>{const r=ed.querySelector('.story-stage').getBoundingClientRect();
+    ov.x=Math.min(92,Math.max(8,(ev.clientX-r.left)/r.width*100));
+    ov.y=Math.min(92,Math.max(8,(ev.clientY-r.top)/r.height*100));paint()};
+   txt.onpointermove=move;txt.onpointerup=()=>txt.onpointermove=null};
+  ed.querySelector('.story-send').onclick=async()=>{
+   if(!file){input.click();return}
+   const cap=ed.querySelector('.story-caption').value;
+   try{await cloudPublishMoment(file,JSON.stringify({o:txt.textContent,c:cap,s:ov}));
+    ed.remove();render('momentos')}catch(err){alert(err.message||err)}};
+ }
+ document.addEventListener('click',e=>{
+  if(e.target.closest('.moment-add')){e.preventDefault();openEditor()}
+ });
+})();
