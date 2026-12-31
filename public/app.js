@@ -204,11 +204,11 @@ Object.assign(views,{
   <button class="ghost" onclick="Object.keys(localStorage).filter(k=>k.startsWith('velora_')).forEach(k=>localStorage.removeItem(k));location.reload()">Apagar dados locais</button></article>
   <article class="card"><h3>Integrações</h3><p>Google, Supabase, LiveKit e push estão documentados no README do repositório, aguardando credenciais.</p></article></div>`}
 });
-function vehicleCard(c){const qr='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent('VELORA:'+c.name);
+function vehicleCard(c){const target=c.qrTarget==='perfil'?location.origin+'/?perfil='+encodeURIComponent((store.data('user',{})||{}).username||''):location.origin+'/?carro='+encodeURIComponent(c.name);const qr='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(target);
  return `<article class="card"><h3>${esc(c.name)}</h3><p>${esc(c.brand)} ${esc(c.year)}</p>
  ${c.photo?`<img src="${c.photo}" alt="${esc(c.name)}" style="width:100%;border-radius:12px">`:''}
  <p><img src="${qr}" alt="QR Code do veículo" width="120" height="120" style="background:#fff;padding:6px;border-radius:10px"></p>
- <p class="hint">QR Code individual do veículo</p></article>`}
+ <p class="hint">QR Code aponta para: <b>${c.qrTarget==='perfil'?'meu perfil':'este veículo'}</b></p><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','carro')">QR → Veículo</button><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','perfil')">QR → Perfil</button></article>`}
 views.garagem.html=()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Minha Garagem</h2>
  <form class="card inline-form" id="car-form"><h3>Adicionar veículo</h3>
  <label>Nome do veículo<input name="name" required placeholder="Ex.: Meu projeto"></label>
@@ -542,3 +542,5 @@ showApp();
   if(e.target.closest('.moment-add')){e.preventDefault();openEditor()}
  });
 })();
+
+window.setQrTarget=(name,t)=>{const cars=store.data('vehicles',[]);const c=cars.find(x=>x.name===name);if(c){c.qrTarget=t;store.save('vehicles',cars);render('garagem')}};
