@@ -246,3 +246,19 @@ img{max-width:100%}*{box-sizing:border-box}body{overflow-x:hidden}
  .panel{margin:10px;padding:18px}
  .row{grid-template-columns:1fr}
 }
+/* Correção dos prints mobile: nada cortado à direita */
+@media(max-width:820px){
+ .app{width:100vw;max-width:100vw}
+ main{width:100%;max-width:100vw;min-width:0;overflow-x:hidden}
+ main>*{max-width:100%;min-width:0}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .card,.notice,.hero-card,.moments-hero,.moments-publish{max-width:100%;min-width:0;overflow:hidden}
+ .card p,.notice p,.hero-card p{overflow-wrap:break-word}
+ .topbar{width:100%}
+ .search{flex:1 1 auto;min-width:0}
+ .hero-card h2{font-size:clamp(1.8rem,9vw,2.4rem)}
+ .hero-card .row,.hero-card div{flex-wrap:wrap}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .profile-head{flex-wrap:wrap}
+ input,select,textarea{max-width:100%}
+}
