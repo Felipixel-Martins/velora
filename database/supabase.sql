@@ -32,3 +32,18 @@ create policy "momentos upload logado" on storage.objects for insert
   with check (bucket_id='moments' and auth.role()='authenticated');
 create policy "momentos apagar dono" on storage.objects for delete
   using (bucket_id='moments' and auth.uid()::text = (storage.foldername(name))[1]);
+
+-- Visualizações dos Momentos
+create table if not exists public.moment_views (
+  moment_id uuid not null references public.moments(id) on delete cascade,
+  viewer_id uuid not null,
+  viewer_username text not null,
+  created_at timestamptz default now(),
+  primary key (moment_id, viewer_id)
+);
+alter table public.moment_views enable row level security;
+create policy "registrar minha visualizacao" on public.moment_views
+  for insert with check (auth.uid() = viewer_id);
+create policy "dono ve visualizacoes" on public.moment_views
+  for select using (exists (select 1 from public.moments m
+    where m.id = moment_id and m.user_id = auth.uid()));
