@@ -1,3 +1,4 @@
+// Regra de capas: buscar sempre capa/imagem real do evento na fonte oficial; so usar imagem ilustrativa da categoria quando nao houver capa real.
 const $=s=>document.querySelector(s);
 const store={
   users:()=>JSON.parse(localStorage.getItem('velora_users')||'[]'),
@@ -242,7 +243,7 @@ const EVENTS=[{name:'Drift SC — Primeiro do Ano',cat:'Drift',date:'16 JAN · S
 {name:'Send It Saturday Drift Fest',cat:'Drift',date:'09 JAN · SÁB',place:'Brooksville/FL · Lead Foot City',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1493238792000-8113da705763?q=80&w=1200&auto=format&fit=crop',url:'https://www.hemmings.com/calendar'},
 {name:'Floor It Friday — Arrancada + Drift',cat:'Arrancada',date:'15 JAN · SEX',place:'Brooksville/FL · Lead Foot City',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1200&auto=format&fit=crop',url:'https://www.facebook.com/LeadFootCity/posts/pfbid037LWfZ5kAi3mRzppkRkeruddfY2wpYXWymXbJpSngAPppNamujg5CJxBr8TrfL1fBl'},
 {name:'US Street Nationals — Arrancada',cat:'Arrancada',date:'21 JAN · QUI',place:'Bradenton/FL · Bradenton Motorsports Park',price:'Live oficial FloRacing',img:'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=80&w=1200&auto=format&fit=crop',url:'https://happeningnext.com/event/the-23rd-annual-us-street-nationals-presented-by-mandampm-transmission-eid3a0eg94fmp'},
-{name:'Import Face-Off Houston — JDM + Drift + Arrancada',cat:'JDM',date:'24 JAN · DOM',place:'Houston/TX · Houston Motorsports Park',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=1200&auto=format&fit=crop',url:'https://tickets.thefoat.com/ImportFaceOff/Info+%26+Tickets+Houston%2C+TX+IFO+2027/tickets/id-SpnN7rxqim0z/'},
+{name:'Import Face-Off Houston — JDM + Drift + Arrancada',cat:'JDM',date:'24 JAN · DOM',place:'Houston/TX · Houston Motorsports Park',price:'Consulte o organizador',img:'https://tickets.thefoat.com/images/tb/banners/event_banner_1795021222dacbab1667c.png',url:'https://tickets.thefoat.com/ImportFaceOff/Info+%26+Tickets+Houston%2C+TX+IFO+2027/tickets/id-SpnN7rxqim0z/'},
 {name:'Lead Foot Street Fest — JDM Shibuya Square',cat:'JDM',date:'23 JAN · SÁB',place:'Brooksville/FL · Lead Foot City',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1502877338535-766e1452684a?q=80&w=1200&auto=format&fit=crop',url:'https://www.hemmings.com/calendar'}];
 const EVENTS_OLD=[
  {name:'Nitro Fest 2027 — Piracicaba (Etapa 1)',cat:'Festivais',date:'16 JAN · SÁB',place:'Piracicaba/SP · Autódromo de Piracicaba (ECPA)',price:'Gratuito',img:'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=80&w=1200&auto=format&fit=crop'},
@@ -263,7 +264,7 @@ Object.assign(views,{
  discover:{label:'◎ Discover',html:()=>{const cars=store.data('vehicles',[]);return `
   <h3>◉ Momentos <small style="color:#8b949e">· 24h na estrada</small> <a href="#" onclick="render('momentos');return false" style="float:right;color:#ff6b61">Publicar momento</a></h3>
   ${momentStrip()}
-  <section class="hero-card"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1600&auto=format&fit=crop" alt="VELORA"><h2>Mais que máquinas.<br>Uma comunidade em movimento.</h2>
+  <section class="hero-card"><h2>Mais que máquinas.<br>Uma comunidade em movimento.</h2>
   <p>Sua garagem. Sua comunidade. Sua estrada. Eventos, veículos, clubes e transmissões ao vivo de quem vive o universo automotivo.</p>
   <div class="pills"><button class="pill active" onclick="render('garagem')">+ Adicionar meu veículo</button>
   <button class="pill" onclick="render('lives')">Velora Live</button><button class="pill" onclick="render('eventos')">Ver eventos</button></div>
