@@ -341,7 +341,7 @@ Object.assign(views,{
 });
 
 // ===== Momentos: fotos e vídeos curtos, 24h =====
-function activeMoments(){const now=Date.now();const local=store.data('moments',[]).filter(m=>now-m.at<24*3600*1000);const seen=new Set(cloudMoments.map(m=>m.src));return [...cloudMoments,...local.filter(m=>!seen.has(m.src))].filter(m=>now-m.at<24*3600*1000)}
+function activeMoments(){const now=Date.now();return cloudMoments.filter(m=>now-m.at<24*3600*1000)}
 function momentStrip(){const ms=activeMoments();const u=currentUser();
  return `<div class="moment-strip">
  <button class="moment-dot moment-add" onclick="render('momentos')"><div class="moment-ring">+</div><small>Seu momento</small></button>
@@ -374,7 +374,7 @@ views.momentos={label:'Momentos',html:()=>{const ms=activeMoments();return `
  <label>Legenda sobre a imagem/vídeo<input name="overlay" maxlength="60" placeholder="Ex.: Noite de estrada"></label>
  <label>Legenda<input name="caption" maxlength="120" placeholder="Onde você está rodando?"></label>
  <button class="primary">Publicar momento</button>
- <p class="hint" id="moment-msg"></p></form>
+ <p class="hint" id="moment-msg">${localStorage.getItem('velora_sb_token')?'':'⚠ Você está com uma conta antiga deste navegador. Saia e crie uma conta nova para publicar na nuvem e ver Editar/Excluir.'}</p></form>
  ${ms.length?`<div class="grid">${ms.map((m,i)=>`<article class="card" style="padding:0;overflow:hidden;cursor:pointer" onclick="openMoment(${i})">
    <div style="position:relative">${m.type==='video'?`<video src="${m.src}" muted playsinline style="width:100%;height:320px;object-fit:cover;display:block"></video>`
    :`<img src="${m.src}" alt="" style="width:100%;height:320px;object-fit:cover;display:block">`}
