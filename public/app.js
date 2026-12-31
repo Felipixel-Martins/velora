@@ -289,7 +289,8 @@ Object.assign(views,{
   <div><button class="pill" onclick="render('mapa')">Mapa</button> <button class="pill active" onclick="render('organizador')">+ Criar evento</button></div></div>
   ${pills(['Todas as datas','Hoje','Esta semana','Este mês'])}
   ${pills(['Todos','Encontros','Motos','Drift','Track Day','Arrancada','Exposições','Antigos','JDM','Tuning','Rebaixados','Off-road','Rally'])}
-  <div class="grid">${EVENTS.map(eventCard).join('')}</div>`},
+  <div style="display:flex;align-items:center;gap:12px;margin:14px 0"><b>🇧🇷 Brasil</b><button id="country-toggle" onclick="toggleCountry()" style="width:64px;height:32px;border-radius:99px;border:1px solid #333;background:#1a1f26;position:relative;cursor:pointer"><span id="country-knob" style="position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#e10600;transition:.25s"></span></button><b>🇺🇸 EUA</b></div>
+  <div class="grid" id="events-grid">${EVENTS.filter(e=>!/FL|TX|EUA/.test(e.place)).map(eventCard).join('')}</div><script>window._country='BR'</script>`},
  lives:{label:'📡 Velora Live',html:()=>`<h2 class="section-title">Velora Live</h2>
   <p style="color:#9aa3ae">Lives de eventos do Brasil e dos EUA, transmissões da comunidade e seu estúdio</p>
   ${pills(['Ao vivo agora','Lives de eventos','Transmitir'])}
@@ -544,3 +545,5 @@ showApp();
 })();
 
 window.setQrTarget=(name,t)=>{const cars=store.data('vehicles',[]);const c=cars.find(x=>x.name===name);if(c){c.qrTarget=t;store.save('vehicles',cars);render('garagem')}};
+
+window.toggleCountry=()=>{window._country=window._country==='BR'?'US':'BR';const us=window._country==='US';document.getElementById('country-knob').style.left=us?'35px':'3px';document.getElementById('events-grid').innerHTML=EVENTS.filter(e=>us?/FL|TX|EUA/.test(e.place):!/FL|TX|EUA/.test(e.place)).map(eventCard).join('')};
