@@ -148,7 +148,7 @@ window.render=function(name){$('#view').innerHTML=views[name].html();
     msg.textContent='Publicando na nuvem...';
     try{const f=new FormData(mf);const edited=await applyMomentEdit(media,effect,(f.get('overlay')||'').trim(),rotate);
      await cloudPublishMoment(edited,f.get('caption'));render('momentos')}
-    catch(err){msg.textContent=err.message}};
+    catch(err){msg.textContent=err.message}}};
   const live=$('#live-form');if(live)live.onsubmit=e=>{e.preventDefault();const f=new FormData(live);const l=store.data('lives',[]);
     l.unshift({title:f.get('title'),url:f.get('url')});store.save('lives',l);render('lives')};
   const ev=$('#event-form');if(ev)ev.onsubmit=e=>{e.preventDefault();const f=new FormData(ev);const l=store.data('myevents',[]);
