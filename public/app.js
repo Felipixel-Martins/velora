@@ -13,7 +13,8 @@ async function sbFetch(path,opts={}){const r=await fetch(SB.url+path,{...opts,he
  const t=await r.text();let d=null;try{d=JSON.parse(t)}catch(e){} if(!r.ok)throw new Error((d&&(d.msg||d.message||d.error_description))||'Erro de conexão com o Supabase');return d}
 let cloudMoments=[];
 async function loadCloudMoments(){try{const rows=await sbFetch('/rest/v1/moments?select=*&order=created_at.desc');
- cloudMoments=rows.map(m=>({id:m.id,user_id:m.user_id,type:m.type,src:m.media_url,caption:m.caption,username:m.username,duration:m.duration,at:new Date(m.created_at).getTime()}));
+ cloudMoments=rows.map(m=>{let cap=m.caption,ov='';try{const j=JSON.parse(m.caption);if(j&&typeof j==='object'){cap=j.c||'';ov=j.o||''}}catch(e){}
+ return {id:m.id,user_id:m.user_id,type:m.type,src:m.media_url,caption:cap,overlay:ov,username:m.username,duration:m.duration,at:new Date(m.created_at).getTime()}});
  if(!$('#app').hidden)render(window._view||'discover')}catch(e){}}
 async function cloudPublishMoment(media,caption){const u=currentUser();const uid=localStorage.getItem('velora_sb_uid');
  if(!uid||!sbToken())throw new Error('Entre novamente para publicar na nuvem.');
@@ -146,8 +147,8 @@ window.render=function(name){$('#view').innerHTML=views[name].html();
      const el=prev.querySelector('img,video');if(el)el.style.transform='rotate('+rotate+'deg)'};
    mf.onsubmit=async e=>{e.preventDefault();if(!media){msg.textContent='Escolha uma foto ou vídeo de até 60 segundos.';return}
     msg.textContent='Publicando na nuvem...';
-    try{const f=new FormData(mf);const edited=await applyMomentEdit(media,effect,(f.get('overlay')||'').trim(),rotate);
-     await cloudPublishMoment(edited,f.get('caption'));render('momentos')}
+    try{const f=new FormData(mf);const edited=await applyMomentEdit(media,effect,'',rotate);
+     await cloudPublishMoment(edited,JSON.stringify({o:(f.get('overlay')||'').trim(),c:f.get('caption')||''}));render('momentos')}
     catch(err){msg.textContent=err.message}}};
   const live=$('#live-form');if(live)live.onsubmit=e=>{e.preventDefault();const f=new FormData(live);const l=store.data('lives',[]);
     l.unshift({title:f.get('title'),url:f.get('url')});store.save('lives',l);render('lives')};
@@ -353,7 +354,7 @@ window.openMoment=function(i){const ms=activeMoments();const m=ms[i];if(!m)retur
  el.innerHTML=`<div class="moment-stage"><div class="moment-bar"><i></i></div>
  <div class="moment-meta"><strong>@${esc(m.username)}</strong><button class="moment-close" aria-label="Fechar">✕</button></div>
  ${m.type==='video'?`<video src="${m.src}" autoplay playsinline></video>`:`<img src="${m.src}" alt="">`}
- ${m.caption?`<div class="moment-caption">${esc(m.caption)}</div>`:''}</div>`;
+ ${m.overlay?`<div class="moment-overlay">${esc(m.overlay)}</div>`:''}${m.caption?`<div class="moment-caption">${esc(m.caption)}</div>`:''}</div>`;
  document.body.appendChild(el);
  const bar=el.querySelector('.moment-bar i');requestAnimationFrame(()=>{bar.style.transitionDuration=secs+'s';bar.style.width='100%'});
  const close=()=>{clearTimeout(t);el.remove()};
@@ -370,13 +371,14 @@ views.momentos={label:'Momentos',html:()=>{const ms=activeMoments();return `
  <div id="moment-preview"></div>
  <div class="moment-effects" id="moment-effects">${[['original','Original'],['racing','Racing'],['noturno','Noturno'],['cromo','Cromo'],['sunset','Sunset'],['pb','P&B']].map(([k,n],i)=>`<button type="button" data-effect="${k}" class="${i?'':'active'}">${n}</button>`).join('')}
  <button type="button" id="moment-rotate">↻ Girar</button></div>
- <label>Texto na foto<input name="overlay" maxlength="60" placeholder="Ex.: Noite de estrada"></label>
+ <label>Legenda sobre a imagem/vídeo<input name="overlay" maxlength="60" placeholder="Ex.: Noite de estrada"></label>
  <label>Legenda<input name="caption" maxlength="120" placeholder="Onde você está rodando?"></label>
  <button class="primary">Publicar momento</button>
  <p class="hint" id="moment-msg"></p></form>
  ${ms.length?`<div class="grid">${ms.map((m,i)=>`<article class="card" style="padding:0;overflow:hidden;cursor:pointer" onclick="openMoment(${i})">
-   ${m.type==='video'?`<video src="${m.src}" muted playsinline style="width:100%;height:320px;object-fit:cover;display:block"></video>`
+   <div style="position:relative">${m.type==='video'?`<video src="${m.src}" muted playsinline style="width:100%;height:320px;object-fit:cover;display:block"></video>`
    :`<img src="${m.src}" alt="" style="width:100%;height:320px;object-fit:cover;display:block">`}
+   ${m.overlay?`<div class="moment-overlay">${esc(m.overlay)}</div>`:''}</div>
    <div style="padding:16px"><strong>@${esc(m.username)}</strong><p>${esc(m.caption||'')}</p>
  ${m.id&&m.user_id===localStorage.getItem('velora_sb_uid')?`<div class="moment-actions"><button onclick="event.stopPropagation();editMoment('${m.id}')">✎ Editar</button><button onclick="event.stopPropagation();deleteMoment('${m.id}')">🗑 Excluir</button></div>`:''}</div></article>`).join('')}</div>`
  :empty('Nenhum momento ativo','Publique a primeira foto ou vídeo curto da estrada.')}`}};
