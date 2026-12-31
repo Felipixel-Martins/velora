@@ -298,3 +298,9 @@ input[type=file]:hover{border-color:#e10600}
 .story-media{cursor:grab;touch-action:none}
 .story-media:active{cursor:grabbing}
 .card img[alt="QR Code do veículo"]{border:3px solid #c0c6ce;outline:2px solid #e10600;box-shadow:0 0 24px rgba(225,6,0,.45);background:#fff}
+#live-studio{margin-top:28px;padding:28px;border-radius:24px}
+#live-studio label{display:block;margin:14px 0}
+#live-studio input{width:100%;margin-top:6px}
+#yt-lives{margin:22px 0}
+.live-section-title{font-size:1.35rem;margin:34px 0 6px}
+.live-section-sub{color:#9aa3ae;margin:0 0 16px}
