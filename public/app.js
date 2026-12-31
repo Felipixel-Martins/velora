@@ -13,7 +13,7 @@ async function sbFetch(path,opts={}){const r=await fetch(SB.url+path,{...opts,he
  const t=await r.text();let d=null;try{d=JSON.parse(t)}catch(e){} if(!r.ok)throw new Error((d&&(d.msg||d.message||d.error_description))||'Erro de conexão com o Supabase');return d}
 let cloudMoments=[];
 async function loadCloudMoments(){try{const rows=await sbFetch('/rest/v1/moments?select=*&order=created_at.desc');
- cloudMoments=rows.map(m=>({type:m.type,src:m.media_url,caption:m.caption,username:m.username,duration:m.duration,at:new Date(m.created_at).getTime()}));
+ cloudMoments=rows.map(m=>({id:m.id,user_id:m.user_id,type:m.type,src:m.media_url,caption:m.caption,username:m.username,duration:m.duration,at:new Date(m.created_at).getTime()}));
  if(!$('#app').hidden)render(window._view||'discover')}catch(e){}}
 async function cloudPublishMoment(media,caption){const u=currentUser();const uid=localStorage.getItem('velora_sb_uid');
  if(!uid||!sbToken())throw new Error('Entre novamente para publicar na nuvem.');
@@ -25,6 +25,24 @@ async function cloudPublishMoment(media,caption){const u=currentUser();const uid
  await sbFetch('/rest/v1/moments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:uid,username:u.username,type:media.type,media_url,caption:caption||null,duration:media.duration||null})});
  await loadCloudMoments()}
 
+const MOMENT_EFFECTS={original:'none',racing:'saturate(1.5) contrast(1.15)',noturno:'brightness(.82) contrast(1.2) saturate(1.2)',cromo:'grayscale(.55) contrast(1.25) brightness(1.05)',sunset:'sepia(.45) saturate(1.6) hue-rotate(-12deg)',pb:'grayscale(1) contrast(1.1)'};
+async function applyMomentEdit(media,effect,text,rotate){if(media.type!=='image')return media;
+ const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=media.src});
+ const c=document.createElement('canvas');const rot=((rotate%360)+360)%360;
+ c.width=rot%180?img.height:img.width;c.height=rot%180?img.width:img.height;
+ const x=c.getContext('2d');x.filter=MOMENT_EFFECTS[effect]||'none';
+ x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/180);x.drawImage(img,-img.width/2,-img.height/2);
+ x.setTransform(1,0,0,1,0,0);x.filter='none';
+ if(text){x.font='700 '+Math.max(28,c.width*.055)+'px Inter,Arial';x.textAlign='center';
+  x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=14;x.fillStyle='#fff';
+  x.fillText(text,c.width/2,c.height-36,c.width-48)}
+ return {...media,src:c.toDataURL('image/jpeg',.85)}}
+window.deleteMoment=async function(id){if(!confirm('Excluir este Momento?'))return;
+ try{await sbFetch('/rest/v1/moments?id=eq.'+id,{method:'DELETE'});await loadCloudMoments();render('momentos')}
+ catch(e){alert(e.message)}};
+window.editMoment=async function(id,current){const caption=prompt('Editar legenda do Momento:',current||'');if(caption===null)return;
+ try{await sbFetch('/rest/v1/moments?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({caption})});
+ await loadCloudMoments();render('momentos')}catch(e){alert(e.message)}};
 async function hash(text){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function currentUser(){return store.users().find(u=>u.username===store.session())}
 function syncUser(){const u=currentUser();if(!u)return;const ini=u.name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
@@ -119,11 +137,18 @@ window.render=function(name){$('#view').innerHTML=views[name].html();
       const src=c.toDataURL('image/jpeg',.82);media={type:'image',src};
       prev.innerHTML='<img src="'+src+'" style="width:100%;max-height:420px;object-fit:cover;border-radius:16px">';
       msg.textContent='Foto pronta para publicar.'};img.src=url}};
-   mf.onsubmit=e=>{e.preventDefault();if(!media){msg.textContent='Escolha uma foto ou vídeo de até 60 segundos.';return}
-    const list=activeMoments();list.unshift({...media,caption:new FormData(mf).get('caption'),
-     username:currentUser().username,at:Date.now()});
-    try{store.save('moments',list)}catch(err){msg.textContent='Sem espaço no navegador para guardar: apague dados locais em Configurações.';return}
-    render('momentos')}};
+   let effect='original',rotate=0;
+   const fx=$('#moment-effects');
+   if(fx)fx.querySelectorAll('[data-effect]').forEach(b=>b.onclick=()=>{effect=b.dataset.effect;
+     fx.querySelectorAll('[data-effect]').forEach(x=>x.classList.toggle('active',x===b));
+     const el=prev.querySelector('img,video');if(el)el.style.filter=MOMENT_EFFECTS[effect]});
+   const rb=$('#moment-rotate');if(rb)rb.onclick=()=>{rotate=(rotate+90)%360;
+     const el=prev.querySelector('img,video');if(el)el.style.transform='rotate('+rotate+'deg)'};
+   mf.onsubmit=async e=>{e.preventDefault();if(!media){msg.textContent='Escolha uma foto ou vídeo de até 60 segundos.';return}
+    msg.textContent='Publicando na nuvem...';
+    try{const f=new FormData(mf);const edited=await applyMomentEdit(media,effect,(f.get('overlay')||'').trim(),rotate);
+     await cloudPublishMoment(edited,f.get('caption'));render('momentos')}
+    catch(err){msg.textContent=err.message}};
   const live=$('#live-form');if(live)live.onsubmit=e=>{e.preventDefault();const f=new FormData(live);const l=store.data('lives',[]);
     l.unshift({title:f.get('title'),url:f.get('url')});store.save('lives',l);render('lives')};
   const ev=$('#event-form');if(ev)ev.onsubmit=e=>{e.preventDefault();const f=new FormData(ev);const l=store.data('myevents',[]);
@@ -343,13 +368,17 @@ views.momentos={label:'Momentos',html:()=>{const ms=activeMoments();return `
  <label class="upload-drop">📷 Toque para escolher foto ou vídeo curto
  <input name="media" type="file" accept="image/*,video/*" required style="display:block;margin:14px auto 0"></label>
  <div id="moment-preview"></div>
+ <div class="moment-effects" id="moment-effects">${[['original','Original'],['racing','Racing'],['noturno','Noturno'],['cromo','Cromo'],['sunset','Sunset'],['pb','P&B']].map(([k,n],i)=>`<button type="button" data-effect="${k}" class="${i?'':'active'}">${n}</button>`).join('')}
+ <button type="button" id="moment-rotate">↻ Girar</button></div>
+ <label>Texto na foto<input name="overlay" maxlength="60" placeholder="Ex.: Noite de estrada"></label>
  <label>Legenda<input name="caption" maxlength="120" placeholder="Onde você está rodando?"></label>
  <button class="primary">Publicar momento</button>
  <p class="hint" id="moment-msg"></p></form>
  ${ms.length?`<div class="grid">${ms.map((m,i)=>`<article class="card" style="padding:0;overflow:hidden;cursor:pointer" onclick="openMoment(${i})">
    ${m.type==='video'?`<video src="${m.src}" muted playsinline style="width:100%;height:320px;object-fit:cover;display:block"></video>`
    :`<img src="${m.src}" alt="" style="width:100%;height:320px;object-fit:cover;display:block">`}
-   <div style="padding:16px"><strong>@${esc(m.username)}</strong><p>${esc(m.caption||'')}</p></div></article>`).join('')}</div>`
+   <div style="padding:16px"><strong>@${esc(m.username)}</strong><p>${esc(m.caption||'')}</p>
+ ${m.id&&m.user_id===localStorage.getItem('velora_sb_uid')?`<div class="moment-actions"><button onclick="event.stopPropagation();editMoment('${m.id}')">✎ Editar</button><button onclick="event.stopPropagation();deleteMoment('${m.id}')">🗑 Excluir</button></div>`:''}</div></article>`).join('')}</div>`
  :empty('Nenhum momento ativo','Publique a primeira foto ou vídeo curto da estrada.')}`}};
 
 $('#nav').innerHTML=['discover','garagem','explorar','eventos','lives','mapa','livemap','comunidade','marketplace','organizador','configuracoes'].map(k=>[k,views[k]]).map(([k,v])=>`<button data-view="${k}" onclick="render('${k}')">${v.label}</button>`).join('');
