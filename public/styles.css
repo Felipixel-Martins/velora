@@ -290,3 +290,5 @@ input[type=file]:hover{border-color:#e10600}
 .story-panel input[type=text]{width:100%}
 .story-panel .overlay-colors,.story-panel .overlay-emojis,.story-panel .moment-effects{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .story-text{position:absolute;transform:translate(-50%,-50%);z-index:2;cursor:grab;touch-action:none;font-weight:800;text-shadow:0 2px 14px rgba(0,0,0,.8);max-width:88%;text-align:center;overflow-wrap:break-word}
+.story-media{position:absolute;inset:0}
+.story-media img,.story-media video{width:100%;height:100%;object-fit:cover;display:block}
