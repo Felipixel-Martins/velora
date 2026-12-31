@@ -224,10 +224,18 @@ views.marketplace.html=()=>{const ads=store.data('ads',[]);return `<h2 class="se
  ${ads.length?`<div class="grid">${ads.map(a=>`<article class="card"><h3>${esc(a.title)}</h3><p>R$ ${esc(a.price||'a combinar')}</p><small>@${esc(a.username)}</small></article>`).join('')}</div>`:empty('Nenhum anúncio ainda','Seja o primeiro a anunciar para a comunidade.')}`};
 const _render=window.render;
 // ===== Plataforma completa no padrão aprovado =====
-const EVENTS=[
+const EVENTS=[{name:'Drift SC — Primeiro do Ano',cat:'Drift',date:'16 JAN · SÁB',place:'Balneário Camboriú/SC · Speedway Music Park',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=1200&auto=format&fit=crop',url:'https://www.instagram.com/reel/DhSy0blOzuG/'},
+{name:'ACE 2027 — Drift + Carona Radical',cat:'Drift',date:'23 JAN · SÁB',place:'Curitiba/PR · Parque Barigui',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1502877338535-766e1452684a?q=80&w=1200&auto=format&fit=crop',url:'https://www.instagram.com/p/DhTjne6ycpX/'},
+{name:'Send It Saturday Drift Fest',cat:'Drift',date:'09 JAN · SÁB',place:'Brooksville/FL · Lead Foot City',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1493238792000-8113da705763?q=80&w=1200&auto=format&fit=crop',url:'https://www.hemmings.com/calendar'},
+{name:'Floor It Friday — Arrancada + Drift',cat:'Arrancada',date:'15 JAN · SEX',place:'Brooksville/FL · Lead Foot City',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1200&auto=format&fit=crop',url:'https://www.facebook.com/LeadFootCity/posts/pfbid037LWfZ5kAi3mRzppkRkeruddfY2wpYXWymXbJpSngAPppNamujg5CJxBr8TrfL1fBl'},
+{name:'US Street Nationals — Arrancada',cat:'Arrancada',date:'21 JAN · QUI',place:'Bradenton/FL · Bradenton Motorsports Park',price:'Live oficial FloRacing',img:'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=80&w=1200&auto=format&fit=crop',url:'https://happeningnext.com/event/the-23rd-annual-us-street-nationals-presented-by-mandampm-transmission-eid3a0eg94fmp'},
+{name:'Import Face-Off Houston — JDM + Drift + Arrancada',cat:'JDM',date:'24 JAN · DOM',place:'Houston/TX · Houston Motorsports Park',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=1200&auto=format&fit=crop',url:'https://tickets.thefoat.com/ImportFaceOff/Info+%26+Tickets+Houston%2C+TX+IFO+2027/tickets/id-SpnN7rxqim0z/'},
+{name:'Lead Foot Street Fest — JDM Shibuya Square',cat:'JDM',date:'23 JAN · SÁB',place:'Brooksville/FL · Lead Foot City',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1502877338535-766e1452684a?q=80&w=1200&auto=format&fit=crop',url:'https://www.hemmings.com/calendar'}];
+const EVENTS_OLD=[
  {name:'Nitro Fest 2027 — Piracicaba (Etapa 1)',cat:'Festivais',date:'16 JAN · SÁB',place:'Piracicaba/SP · Autódromo de Piracicaba (ECPA)',price:'Gratuito',img:'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=80&w=1200&auto=format&fit=crop'},
  {name:'FuelTech & Chimarrão — edição de janeiro',cat:'Encontros',date:'17 JAN · DOM',place:'Porto Alegre/RS · Sede FuelTech',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1200&auto=format&fit=crop'},
  {name:'FT Show 2027 — Autódromo FuelTech Velopark',cat:'Festivais',date:'23 JAN · SÁB',place:'Nova Santa Rita/RS · Autódromo FuelTech Velopark',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1493238792000-8113da705763?q=80&w=1200&auto=format&fit=crop'}];
+EVENTS.push(...EVENTS_OLD);
 const pills=a=>`<div class="pills">${a.map((x,i)=>`<button class="pill ${i==0?'active':''}" onclick="this.parentNode.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));this.classList.add('active')">${x}</button>`).join('')}</div>`;
 const initials=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
 const route=q=>`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
@@ -237,7 +245,7 @@ function eventCard(e){return `<article class="card" style="padding:0;overflow:hi
  <div class="date-badge"><b>${e.date.split(' ')[0]}</b>${e.date.slice(3)}</div></div><div style="padding:20px">
  <h3>${e.name}</h3><p>📍 ${e.place}</p><p>${e.price} · 0 confirmados · 0 interessados</p>
  <button class="primary" onclick="window.open('${route(e.place)}','_blank')">Traçar rota</button>
- <button class="ghost" onclick="window.open('${waze(e.place)}','_blank')">Waze</button></div></article>`}
+ <button class="ghost" onclick="window.open('${waze(e.place)}','_blank')">Waze</button>${e.url?`<button class="primary" onclick="window.open('${e.url}','_blank')">🔴 Ver evento / Live</button>`:''}</div></article>`}
 Object.assign(views,{
  discover:{label:'◎ Discover',html:()=>{const cars=store.data('vehicles',[]);return `
   <h3>◉ Momentos <small style="color:#8b949e">· 24h na estrada</small> <a href="#" onclick="render('momentos');return false" style="float:right;color:#ff6b61">Publicar momento</a></h3>
