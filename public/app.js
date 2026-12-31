@@ -13,8 +13,8 @@ async function sbFetch(path,opts={}){const r=await fetch(SB.url+path,{...opts,he
  const t=await r.text();let d=null;try{d=JSON.parse(t)}catch(e){} if(!r.ok)throw new Error((d&&(d.msg||d.message||d.error_description))||'Erro de conexão com o Supabase');return d}
 let cloudMoments=[];
 async function loadCloudMoments(){try{const rows=await sbFetch('/rest/v1/moments?select=*&order=created_at.desc');
- cloudMoments=rows.map(m=>{let cap=m.caption,ov='';try{const j=JSON.parse(m.caption);if(j&&typeof j==='object'){cap=j.c||'';ov=j.o||''}}catch(e){}
- return {id:m.id,user_id:m.user_id,type:m.type,src:m.media_url,caption:cap,overlay:ov,username:m.username,duration:m.duration,at:new Date(m.created_at).getTime()}});
+ cloudMoments=rows.map(m=>{let cap=m.caption,ov='',st=null;try{const j=JSON.parse(m.caption);if(j&&typeof j==='object'){cap=j.c||'';ov=j.o||'';st=j.s||null}}catch(e){}
+ return {id:m.id,user_id:m.user_id,type:m.type,src:m.media_url,caption:cap,overlay:ov,overlayStyle:st,username:m.username,duration:m.duration,at:new Date(m.created_at).getTime()}});
  if(!$('#app').hidden)render(window._view||'discover')}catch(e){}}
 async function cloudPublishMoment(media,caption){const u=currentUser();const uid=localStorage.getItem('velora_sb_uid');
  if(!uid||!sbToken())throw new Error('Entre novamente para publicar na nuvem.');
@@ -45,6 +45,7 @@ window.deleteMoment=async function(id){if(!confirm('Excluir este Momento?'))retu
 window.editMoment=async function(id,current){const caption=prompt('Editar legenda do Momento:',current||'');if(caption===null)return;
  try{await sbFetch('/rest/v1/moments?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({caption})});
  await loadCloudMoments();render('momentos')}catch(e){alert(e.message)}};
+function overlayCss(st){if(!st)return '';return 'left:'+st.x+'%;top:'+st.y+'%;right:auto;bottom:auto;transform:translate(-50%,-50%);font-size:'+st.size+'px;font-family:'+st.font+';color:'+st.color+';width:max-content;max-width:92%'}
 async function hash(text){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function currentUser(){return store.users().find(u=>u.username===store.session())}
 function syncUser(){const u=currentUser();if(!u)return;const ini=u.name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
@@ -146,10 +147,27 @@ window.render=function(name){$('#view').innerHTML=views[name].html();
      const el=prev.querySelector('img,video');if(el)el.style.filter=MOMENT_EFFECTS[effect]});
    const rb=$('#moment-rotate');if(rb)rb.onclick=()=>{rotate=(rotate+90)%360;
      const el=prev.querySelector('img,video');if(el)el.style.transform='rotate('+rotate+'deg)'};
+   const ov={x:50,y:78,size:28,font:'Inter,Arial',color:'#ffffff'};
+   const ovInput=$('#overlay-text');
+   function drawOverlay(){let t=prev.querySelector('.overlay-drag');
+     if(!ovInput.value.trim()){if(t)t.remove();return}
+     if(!t){t=document.createElement('div');t.className='overlay-drag';prev.style.position='relative';prev.appendChild(t);
+      t.onpointerdown=e=>{e.preventDefault();t.setPointerCapture(e.pointerId);
+       const move=ev=>{const r=prev.getBoundingClientRect();
+        ov.x=Math.min(95,Math.max(5,(ev.clientX-r.left)/r.width*100));
+        ov.y=Math.min(95,Math.max(5,(ev.clientY-r.top)/r.height*100));drawOverlay()};
+       t.onpointermove=move;t.onpointerup=()=>t.onpointermove=null}}
+     t.textContent=ovInput.value;t.style.cssText='left:'+ov.x+'%;top:'+ov.y+'%;font-size:'+ov.size+'px;font-family:'+ov.font+';color:'+ov.color}
+   if(ovInput){ovInput.oninput=drawOverlay;
+    $('#overlay-size').oninput=e=>{ov.size=+e.target.value;drawOverlay()};
+    $('#overlay-font').onchange=e=>{ov.font=e.target.value;drawOverlay()};
+    $('#overlay-colors').querySelectorAll('button').forEach(b=>b.onclick=()=>{ov.color=b.dataset.color;
+     $('#overlay-colors').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));drawOverlay()});
+    $('#overlay-emojis').querySelectorAll('button').forEach(b=>b.onclick=()=>{ovInput.value+=b.textContent;drawOverlay()})}
    mf.onsubmit=async e=>{e.preventDefault();if(!media){msg.textContent='Escolha uma foto ou vídeo de até 60 segundos.';return}
     msg.textContent='Publicando na nuvem...';
     try{const f=new FormData(mf);const edited=await applyMomentEdit(media,effect,'',rotate);
-     await cloudPublishMoment(edited,JSON.stringify({o:(f.get('overlay')||'').trim(),c:f.get('caption')||''}));render('momentos')}
+     await cloudPublishMoment(edited,JSON.stringify({o:(f.get('overlay')||'').trim(),c:f.get('caption')||'',s:ov}));render('momentos')}
     catch(err){msg.textContent=err.message}}};
   const live=$('#live-form');if(live)live.onsubmit=e=>{e.preventDefault();const f=new FormData(live);const l=store.data('lives',[]);
     l.unshift({title:f.get('title'),url:f.get('url')});store.save('lives',l);render('lives')};
@@ -358,7 +376,7 @@ window.openMoment=function(i){const ms=activeMoments();const m=ms[i];if(!m)retur
  <div class="moment-meta"><strong>@${esc(m.username)}</strong><span><button class="moment-close" id="mv-menu" aria-label="Opções">•••</button>
  <button class="moment-close" aria-label="Fechar">✕</button></span></div>
  ${m.type==='video'?`<video src="${m.src}" autoplay playsinline></video>`:`<img src="${m.src}" alt="">`}
- ${m.overlay?`<div class="moment-overlay">${esc(m.overlay)}</div>`:''}${m.caption?`<div class="moment-caption">${esc(m.caption)}</div>`:''}
+ ${m.overlay?`<div class="moment-overlay" style="${overlayCss(m.overlayStyle)}">${esc(m.overlay)}</div>`:''}${m.caption?`<div class="moment-caption">${esc(m.caption)}</div>`:''}
  ${mine?`<button class="mv-views-btn" id="mv-views">👁 Visualizações</button>`:''}
  <div class="mv-sheet" id="mv-sheet" hidden></div></div>`;
  document.body.appendChild(el);
@@ -398,14 +416,24 @@ views.momentos={label:'Momentos',html:()=>{const ms=activeMoments();return `
  <div id="moment-preview"></div>
  <div class="moment-effects" id="moment-effects">${[['original','Original'],['racing','Racing'],['noturno','Noturno'],['cromo','Cromo'],['sunset','Sunset'],['pb','P&B']].map(([k,n],i)=>`<button type="button" data-effect="${k}" class="${i?'':'active'}">${n}</button>`).join('')}
  <button type="button" id="moment-rotate">↻ Girar</button></div>
- <label>Legenda sobre a imagem/vídeo<input name="overlay" maxlength="60" placeholder="Ex.: Noite de estrada"></label>
+ <label>Legenda sobre a imagem/vídeo<input name="overlay" id="overlay-text" maxlength="60" placeholder="Ex.: Noite de estrada"></label>
+ <div class="overlay-tools">
+  <label>Tamanho<input type="range" id="overlay-size" min="16" max="64" value="28"></label>
+  <label>Fonte<select id="overlay-font">
+   <option value="Inter,Arial">Moderna</option><option value="'Space Grotesk',Arial">Racing</option>
+   <option value="Georgia,serif">Clássica</option><option value="'Comic Sans MS',cursive">Divertida</option>
+   <option value="'Courier New',monospace">Mono</option></select></label>
+  <div class="overlay-colors" id="overlay-colors">${['#ffffff','#e10600','#ffd60a','#00e5ff','#7CFC00','#ff7ac8','#000000'].map((c,i)=>`<button type="button" data-color="${c}" style="background:${c}" class="${i?'':'active'}" aria-label="Cor"></button>`).join('')}</div>
+  <div class="overlay-emojis" id="overlay-emojis">${['🔥','🏎️','🏍️','💨','❤️','😎','🚦','🏁','⚡','🌙'].map(e=>`<button type="button">${e}</button>`).join('')}</div>
+  <p class="hint">Arraste o texto sobre a prévia para posicionar.</p>
+ </div>
  <label>Legenda<input name="caption" maxlength="120" placeholder="Onde você está rodando?"></label>
  <button class="primary">Publicar momento</button>
  <p class="hint" id="moment-msg">${localStorage.getItem('velora_sb_token')?'':'⚠ Você está com uma conta antiga deste navegador. Saia e crie uma conta nova para publicar na nuvem e ver Editar/Excluir.'}</p></form>
  ${ms.length?`<div class="grid">${ms.map((m,i)=>`<article class="card" style="padding:0;overflow:hidden;cursor:pointer" onclick="openMoment(${i})">
    <div style="position:relative">${m.type==='video'?`<video src="${m.src}" muted playsinline style="width:100%;height:320px;object-fit:cover;display:block"></video>`
    :`<img src="${m.src}" alt="" style="width:100%;height:320px;object-fit:cover;display:block">`}
-   ${m.overlay?`<div class="moment-overlay">${esc(m.overlay)}</div>`:''}</div>
+   ${m.overlay?`<div class="moment-overlay" style="${overlayCss(m.overlayStyle)}">${esc(m.overlay)}</div>`:''}</div>
    <div style="padding:16px"><strong>@${esc(m.username)}</strong><p>${esc(m.caption||'')}</p>
  ${m.id&&m.user_id===localStorage.getItem('velora_sb_uid')?`<div class="moment-actions"><button onclick="event.stopPropagation();editMoment('${m.id}')">✎ Editar</button><button onclick="event.stopPropagation();deleteMoment('${m.id}')">🗑 Excluir</button></div>`:''}</div></article>`).join('')}</div>`
  :empty('Nenhum momento ativo','Publique a primeira foto ou vídeo curto da estrada.')}`}};
