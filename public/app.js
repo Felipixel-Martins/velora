@@ -18,6 +18,7 @@ async function loadCloudMoments(){try{const rows=await sbFetch('/rest/v1/moments
  if(!$('#app').hidden)render(window._view||'discover')}catch(e){}}
 async function cloudPublishMoment(media,caption){const u=currentUser();const uid=localStorage.getItem('velora_sb_uid');
  if(!uid||!sbToken())throw new Error('Entre novamente para publicar na nuvem.');
+ await sbFetch('/rest/v1/profiles',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:uid,username:u.username,name:u.name,city:u.city||null,state:u.state||null})});
  const blob=await (await fetch(media.src)).blob();
  const ext=media.type==='video'?'mp4':'jpg';const path=uid+'/'+Date.now()+'.'+ext;
  const r=await fetch(SB.url+'/storage/v1/object/moments/'+path,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+sbToken(),'Content-Type':blob.type||(media.type==='video'?'video/mp4':'image/jpeg')},body:blob});
