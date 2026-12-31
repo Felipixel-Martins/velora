@@ -462,6 +462,20 @@ views.momentos={label:'Momentos',html:()=>{const ms=activeMoments();return `
  :empty('Nenhum momento ativo','Publique a primeira foto ou vídeo curto da estrada.')}`}};
 
 $('#nav').innerHTML=['discover','garagem','explorar','eventos','lives','mapa','livemap','comunidade','marketplace','organizador','configuracoes'].map(k=>[k,views[k]]).map(([k,v])=>`<button data-view="${k}" onclick="render('${k}')">${v.label}</button>`).join('');
+(function(){const q=new URLSearchParams(location.search);const carro=q.get('carro'),perfil=q.get('perfil');
+ if(!carro&&!perfil)return;
+ const title=carro?carro:'@'+perfil;
+ document.body.innerHTML=`<main style="min-height:100dvh;background:#080a0d;color:#fff;font-family:Arial;padding:28px;box-sizing:border-box">
+ <div style="max-width:720px;margin:auto;text-align:center">
+ <h1 style="letter-spacing:4px">VELORA</h1><p style="color:#ff3b32;font-weight:700">MAIS QUE MÁQUINAS. UMA COMUNIDADE EM MOVIMENTO.</p>
+ <section style="background:#12161d;border:1px solid #2a313b;border-radius:24px;padding:32px;margin-top:28px">
+ <p style="color:#9aa3ae">${carro?'Veículo na VELORA':'Perfil na VELORA'}</p>
+ <h2 style="font-size:42px;margin:10px 0">${title}</h2>
+ <p style="color:#c9d1d9">${carro?'Ficha técnica, modificações, fotos e informações de venda deste veículo.':'Garagem, veículos, Momentos e comunidade deste usuário.'}</p>
+ <p style="color:#9aa3ae">Você está visualizando sem conta. Para curtir, comentar, seguir ou interagir, entre na VELORA.</p>
+ <button onclick="location.href='/'" style="background:#e10600;color:#fff;border:0;border-radius:99px;padding:16px 30px;font-weight:800;cursor:pointer">Entrar ou criar conta</button>
+ </section></div></main>`})();
+
 showApp();
 
 /* Editor de Momento tela cheia, estilo stories */
