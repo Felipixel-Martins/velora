@@ -118,7 +118,7 @@ function empty(t,p){return `<div class="card empty"><img src="brand/velora.svg" 
 window.render=function(name){$('#view').innerHTML=views[name].html();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
   const car=$('#car-form');if(car)car.onsubmit=e=>{e.preventDefault();const f=new FormData(car);const cars=store.data('vehicles',[]);
-    const file=f.get('photo');const save=photo=>{cars.push({name:f.get('name'),brand:f.get('brand'),year:f.get('year'),photo});store.save('vehicles',cars);render('garagem')};
+    const file=f.get('photo');const save=async photo=>{const v={name:f.get('name'),brand:f.get('brand'),year:f.get('year'),photo};cars.push(v);store.save('vehicles',cars);try{const uid=localStorage.getItem('velora_sb_uid');if(uid&&sbToken())await sbFetch('/rest/v1/vehicles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:uid,username:currentUser().username,name:v.name,brand:v.brand,year:v.year,photo_url:photo&&photo.length<900000?photo:null})})}catch(e){}render('garagem')};
     if(file&&file.size){const r=new FileReader();r.onload=()=>save(r.result);r.readAsDataURL(file)}else save('')};
   const moment=$('#moment-form');if(moment)moment.onsubmit=e=>{e.preventDefault();const f=new FormData(moment);const m=store.data('momentos',[]);
     m.unshift({text:f.get('text'),username:currentUser().username});store.save('momentos',m);render('momentos')};
@@ -472,7 +472,7 @@ $('#nav').innerHTML=['discover','garagem','explorar','eventos','lives','mapa','l
  <p style="color:#9aa3ae">${carro?'Veículo na VELORA':'Perfil na VELORA'}</p>
  <h2 style="font-size:42px;margin:10px 0">${title}</h2>
  <p style="color:#c9d1d9">${carro?'Ficha técnica, modificações, fotos e informações de venda deste veículo.':'Garagem, veículos, Momentos e comunidade deste usuário.'}</p>
- <p style="color:#9aa3ae">Você está visualizando sem conta. Para curtir, comentar, seguir ou interagir, entre na VELORA.</p>
+ <div id="public-vehicle" style="color:#c9d1d9">Carregando ficha e fotos…</div><p style="color:#9aa3ae">Você está visualizando sem conta. Para curtir, comentar, seguir ou interagir, entre na VELORA.</p>
  <button onclick="location.href='/'" style="background:#e10600;color:#fff;border:0;border-radius:99px;padding:16px 30px;font-weight:800;cursor:pointer">Entrar ou criar conta</button>
  </section></div></main>`})();
 
