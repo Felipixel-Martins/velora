@@ -550,18 +550,10 @@ window.toggleCountry=()=>{window._country=window._country==='BR'?'US':'BR';const
 
 window.downloadQr=name=>{const cars=store.data('vehicles',[]);const c=cars.find(x=>x.name===name)||{name};
  const target=c.qrTarget==='perfil'?location.origin+'/?perfil='+encodeURIComponent((store.data('user',{})||{}).username||''):location.origin+'/?carro='+encodeURIComponent(c.name);
- const img=new Image();img.crossOrigin='anonymous';
- img.onload=()=>{const cv=document.createElement('canvas');cv.width=864;cv.height=1152;const x=cv.getContext('2d');
-  x.fillStyle='#0b0e13';x.fillRect(0,0,864,1152);
-  x.fillStyle='#e10600';x.fillRect(0,120,864,6);x.fillRect(0,1010,864,6);
-  x.fillStyle='#fff';x.textAlign='center';x.font='900 84px Arial';x.fillText('VELORA',432,110);
-  x.font='700 30px Arial';x.fillStyle='#ff3b32';x.fillText('MAIS QUE MÁQUINAS. UMA COMUNIDADE EM MOVIMENTO.',432,185);
-  x.fillStyle='#fff';x.font='800 44px Arial';x.fillText('ESCANEIE O QR CODE',432,270);
-  x.strokeStyle='#c0c6ce';x.lineWidth=6;x.strokeRect(222,310,420,420);
-  x.strokeStyle='#e10600';x.lineWidth=3;x.strokeRect(232,320,400,400);
-  x.drawImage(img,242,330,380,380);
-  x.fillStyle='#fff';x.font='800 40px Arial';x.fillText(c.name.toUpperCase(),432,810);
-  x.font='400 30px Arial';x.fillStyle='#c9d1d9';x.fillText(c.qrTarget==='perfil'?'Perfil do dono na VELORA':'Veículo, modificações e venda',432,865);
-  x.fillText('velorabrasil.vercel.app',432,960);
+ const tpl=new Image(),img=new Image();img.crossOrigin='anonymous';let loaded=0;
+ const draw=()=>{if(++loaded<2)return;const cv=document.createElement('canvas');cv.width=864;cv.height=1152;const x=cv.getContext('2d');
+  x.drawImage(tpl,0,0,864,1152);x.drawImage(img,290,525,285,253);
   const a=document.createElement('a');a.download='velora-qr-'+c.name.replace(/\s+/g,'-').toLowerCase()+'.png';a.href=cv.toDataURL('image/png');a.click()};
+ tpl.onload=draw;img.onload=draw;
+ tpl.crossOrigin='anonymous';tpl.src='https://xtxyktsagekwsffzfaef.supabase.co/storage/v1/object/public/moments/a61195c7-db95-4c02-b2b7-62f58c743f3e/qr-card.png';
  img.src='https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=10&data='+encodeURIComponent(target)};
