@@ -224,6 +224,19 @@ views.marketplace.html=()=>{const ads=store.data('ads',[]);return `<h2 class="se
  ${ads.length?`<div class="grid">${ads.map(a=>`<article class="card"><h3>${esc(a.title)}</h3><p>R$ ${esc(a.price||'a combinar')}</p><small>@${esc(a.username)}</small></article>`).join('')}</div>`:empty('Nenhum anúncio ainda','Seja o primeiro a anunciar para a comunidade.')}`};
 const _render=window.render;
 // ===== Plataforma completa no padrão aprovado =====
+
+const YT_KEY='AIzaSyDbUuMLK9AHVwwalniS0rtPfpmDVArpreY';
+async function ytLives(){const c=JSON.parse(localStorage.getItem('velora-yt')||'null');
+ if(c&&Date.now()-c.t<1800000)return c.items;
+ const qs=['drift ao vivo','arrancada ao vivo','JDM live','drag racing live','car meet live'];
+ let items=[];
+ for(const q of qs){try{const r=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&eventType=live&maxResults=5&q=${encodeURIComponent(q)}&key=${YT_KEY}`);
+  const d=await r.json();(d.items||[]).forEach(i=>items.push({title:i.snippet.title,channel:i.snippet.channelTitle,img:i.snippet.thumbnails.medium.url,url:'https://www.youtube.com/watch?v='+i.id.videoId}))}catch(e){}}
+ items=[...new Map(items.map(i=>[i.url,i])).values()];
+ localStorage.setItem('velora-yt',JSON.stringify({t:Date.now(),items}));return items}
+function loadYtLives(){const el=document.getElementById('yt-lives');if(!el)return;
+ ytLives().then(items=>{el.innerHTML=items.length?items.map(i=>`<article class="card" style="padding:0;overflow:hidden"><img src="${i.img}" style="width:100%;aspect-ratio:16/9;object-fit:cover"><div style="padding:16px"><span class="pill active">🔴 AO VIVO</span><h3>${esc(i.title)}</h3><p>${esc(i.channel)}</p><button class="primary" onclick="window.open('${i.url}','_blank')">Assistir live</button></div></article>`).join(''):'<p style="color:#9aa3ae">Nenhuma live automotiva ao vivo neste momento. A busca é automática e atualiza a cada 30 minutos.</p>'})}
+
 const EVENTS=[{name:'Drift SC — Primeiro do Ano',cat:'Drift',date:'16 JAN · SÁB',place:'Balneário Camboriú/SC · Speedway Music Park',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=1200&auto=format&fit=crop',url:'https://www.instagram.com/reel/DhSy0blOzuG/'},
 {name:'ACE 2027 — Drift + Carona Radical',cat:'Drift',date:'23 JAN · SÁB',place:'Curitiba/PR · Parque Barigui',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1502877338535-766e1452684a?q=80&w=1200&auto=format&fit=crop',url:'https://www.instagram.com/p/DhTjne6ycpX/'},
 {name:'Send It Saturday Drift Fest',cat:'Drift',date:'09 JAN · SÁB',place:'Brooksville/FL · Lead Foot City',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1493238792000-8113da705763?q=80&w=1200&auto=format&fit=crop',url:'https://www.hemmings.com/calendar'},
@@ -282,7 +295,7 @@ Object.assign(views,{
   ${pills(['Ao vivo agora','Lives de eventos','Transmitir'])}
   <div class="notice"><div><h3>Grade automática diária — Brasil e EUA</h3>
   <p>Só entram transmissões oficiais verificáveis (YouTube/Twitch do evento); sem link oficial, a grade fica vazia — nada é inventado nem retransmitido sem permissão.</p></div></div>
-  ${pills(['Todos','Brasil','EUA'])}${pills(['Todas','Encontros','Corrida','Drift','Arrancada','Track Day','Exposição','Rally','Motoclubes'])}
+  <div class="grid" id="yt-lives"><p style="color:#9aa3ae">Buscando lives ao vivo…</p></div><script>loadYtLives()</script>${pills(['Todos','Brasil','EUA'])}${pills(['Todas','Encontros','Corrida','Drift','Arrancada','Track Day','Exposição','Rally','Motoclubes'])}
   <form class="card inline-form" id="live-form"><h3>Cadastrar transmissão oficial</h3>
   <label>Título<input name="title" required placeholder="Nome do evento"></label>
   <label>Link oficial (YouTube/Twitch)<input name="url" type="url" required placeholder="https://"></label>
