@@ -183,7 +183,7 @@ window.render=function(name){$('#view').innerHTML=views[name].html();
 // Áreas completas da VELORA (base original)
 Object.assign(views,{
  momentos:{label:'Momentos',html:()=>{const m=store.data('momentos',[]);return `<h2 class="section-title">Momentos</h2>
-  <form class="card inline-form" id="moment-form"><h3>Publicar momento</h3><label>Legenda<input name="text" required placeholder="O momento da sua máquina"></label>
+  <form class="card inline-form moments-publish" id="moment-form"><h3>✨ Publicar momento</h3><label>Legenda<input name="text" required placeholder="O momento da sua máquina"></label>
   <button class="primary">Publicar por 24 horas</button></form>
   ${m.length?`<div class="grid">${m.map(x=>`<article class="card"><h3>@${esc(x.username)}</h3><p>${esc(x.text)}</p></article>`).join('')}</div>`:empty('Nenhum Momento ainda','Publique o primeiro momento da sua garagem, do seu jeito, sem copiar ninguém.')}`}},
  explorar:{label:'Explorar Veículos',html:()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Explorar Veículos</h2>
@@ -407,8 +407,9 @@ window.openMoment=function(i){const ms=activeMoments();const m=ms[i];if(!m)retur
  el.addEventListener('touchend',e=>{if(startY===null)return;const dy=e.changedTouches[0].clientY-startY;
   if(mine&&dy<-60)showViews(); if(dy>90)close(); startY=null},{passive:true});}
 views.momentos={label:'Momentos',html:()=>{const ms=activeMoments();return `
- <h2 class="section-title">Momentos</h2>
- <p style="color:#9aa3ae">Fotos e vídeos de até 60 segundos da estrada, visíveis por 24 horas para a comunidade.</p>
+ <div class="moments-hero"><div><span class="moments-kicker">VELORA · 24H NA ESTRADA</span>
+ <h2>Momentos</h2><p>Foto ou vídeo de até 60 segundos, com efeito, texto do seu jeito e legenda sobre a mídia. Some em 24 horas.</p></div>
+ <div class="moments-hero-badge">◉</div></div>
  ${momentStrip()}
  <form class="card inline-form" id="moment-form"><h3>Publicar momento</h3>
  <label class="upload-drop">📷 Toque para escolher foto ou vídeo curto
