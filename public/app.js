@@ -315,12 +315,23 @@ Object.assign(views,{
 </div>
 <script>
 window.startCam=async mode=>{try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:mode},audio:true});document.getElementById('ls-video').srcObject=st}catch(e){alert('Permita a câmera para transmitir')}};
-window.goLive=()=>{const city=document.getElementById('ls-city').value,place=document.getElementById('ls-place').value,link=document.getElementById('ls-link').value;
+window.goLive=async()=>{try{
+ if(!window.LivekitClient){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+ const roomName='velora-'+(document.getElementById('ls-city').value||'live').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+ const d=await (await fetch('/api/livekit-token?room='+encodeURIComponent(roomName)+'&identity='+encodeURIComponent(currentUser().username||'visitante'))).json();
+ const room=new LivekitClient.Room();window._lkRoom=room;
+ room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,pub,part)=>{if(track.kind==='video'){const v=document.getElementById('ls-video');track.attach(v)}});
+ room.on(LivekitClient.RoomEvent.DataReceived,data=>{document.getElementById('ls-chat').innerHTML+='<p>'+new TextDecoder().decode(data)+'</p>'});
+ await room.connect(d.url,d.token);
+ await room.localParticipant.enableCameraAndMicrophone();
+ const pub=[...room.localParticipant.videoTrackPublications.values()][0];
+ if(pub&&pub.track)pub.track.attach(document.getElementById('ls-video'));
+}catch(e){console.error(e)}const city=document.getElementById('ls-city').value,place=document.getElementById('ls-place').value,link=document.getElementById('ls-link').value;
  document.getElementById('ls-map').src='https://www.google.com/maps?q='+encodeURIComponent(place+' '+city)+'&output=embed';
  if(link){const id=(link.match(/(?:v=|live\/|youtu.be\/)([\w-]{6,})/)||[])[1];
   document.getElementById('ls-embed').innerHTML=id?'<iframe width="100%" height="360" src="https://www.youtube.com/embed/'+id+'?autoplay=1" allowfullscreen style="border:0;border-radius:16px"></iframe>':'<button class="primary" onclick="window.open(\''+link+'\',\'_blank\')">Assistir transmissão</button>'}
  document.getElementById('ls-chat').innerHTML+='<p>🔴 Você está ao vivo na VELORA</p>'};
-window.sendChat=()=>{const i=document.getElementById('ls-msg');if(!i.value)return;document.getElementById('ls-chat').innerHTML+='<p><b>Você:</b> '+i.value+'</p>';i.value=''};
+window.sendChat=()=>{const i=document.getElementById('ls-msg');if(!i.value)return;const msg='<b>'+(currentUser().username||'Você')+':</b> '+i.value;document.getElementById('ls-chat').innerHTML+='<p>'+msg+'</p>';if(window._lkRoom)window._lkRoom.localParticipant.publishData(new TextEncoder().encode(msg),{reliable:true});i.value=''};
 </script>
 <form class="card inline-form" id="live-form"><h3>Cadastrar transmissão oficial</h3>
   <label>Título<input name="title" required placeholder="Nome do evento"></label>
