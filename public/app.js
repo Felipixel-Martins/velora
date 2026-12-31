@@ -183,7 +183,7 @@ window.render=function(name){$('#view').innerHTML=views[name].html();
 // Áreas completas da VELORA (base original)
 Object.assign(views,{
  momentos:{label:'Momentos',html:()=>{const m=store.data('momentos',[]);return `<h2 class="section-title">Momentos</h2>
-  <form class="card inline-form moments-publish" id="moment-form"><h3>✨ Publicar momento</h3><label>Legenda<input name="text" required placeholder="O momento da sua máquina"></label>
+  <form class="card inline-form moments-publish" id="moment-form"><h3>📸 Novo Momento</h3><p class="hint">Toque para escolher foto ou vídeo, monte do seu jeito e publique para a comunidade por 24 horas.</p><label>Legenda<input name="text" required placeholder="O momento da sua máquina"></label>
   <button class="primary">Publicar por 24 horas</button></form>
   ${m.length?`<div class="grid">${m.map(x=>`<article class="card"><h3>@${esc(x.username)}</h3><p>${esc(x.text)}</p></article>`).join('')}</div>`:empty('Nenhum Momento ainda','Publique o primeiro momento da sua garagem, do seu jeito, sem copiar ninguém.')}`}},
  explorar:{label:'Explorar Veículos',html:()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Explorar Veículos</h2>
