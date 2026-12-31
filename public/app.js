@@ -208,7 +208,7 @@ function vehicleCard(c){const target=c.qrTarget==='perfil'?location.origin+'/?pe
  return `<article class="card"><h3>${esc(c.name)}</h3><p>${esc(c.brand)} ${esc(c.year)}</p>
  ${c.photo?`<img src="${c.photo}" alt="${esc(c.name)}" style="width:100%;border-radius:12px">`:''}
  <p><img src="${qr}" alt="QR Code do veículo" width="120" height="120" style="background:#fff;padding:6px;border-radius:10px"></p>
- <p class="hint">QR Code aponta para: <b>${c.qrTarget==='perfil'?'meu perfil':'este veículo'}</b></p><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','carro')">QR → Veículo</button><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','perfil')">QR → Perfil</button></article>`}
+ <p class="hint">QR Code aponta para: <b>${c.qrTarget==='perfil'?'meu perfil':'este veículo'}</b></p><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','carro')">QR → Veículo</button><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','perfil')">QR → Perfil</button><button class="primary" onclick="downloadQr('${c.name.replace(/'/g,'')}')">⬇ Baixar cartão QR para imprimir</button></article>`}
 views.garagem.html=()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Minha Garagem</h2>
  <form class="card inline-form" id="car-form"><h3>Adicionar veículo</h3>
  <label>Nome do veículo<input name="name" required placeholder="Ex.: Meu projeto"></label>
@@ -547,3 +547,21 @@ showApp();
 window.setQrTarget=(name,t)=>{const cars=store.data('vehicles',[]);const c=cars.find(x=>x.name===name);if(c){c.qrTarget=t;store.save('vehicles',cars);render('garagem')}};
 
 window.toggleCountry=()=>{window._country=window._country==='BR'?'US':'BR';const us=window._country==='US';document.getElementById('country-knob').style.left=us?'35px':'3px';document.getElementById('events-grid').innerHTML=EVENTS.filter(e=>us?/FL|TX|EUA/.test(e.place):!/FL|TX|EUA/.test(e.place)).map(eventCard).join('')};
+
+window.downloadQr=name=>{const cars=store.data('vehicles',[]);const c=cars.find(x=>x.name===name)||{name};
+ const target=c.qrTarget==='perfil'?location.origin+'/?perfil='+encodeURIComponent((store.data('user',{})||{}).username||''):location.origin+'/?carro='+encodeURIComponent(c.name);
+ const img=new Image();img.crossOrigin='anonymous';
+ img.onload=()=>{const cv=document.createElement('canvas');cv.width=864;cv.height=1152;const x=cv.getContext('2d');
+  x.fillStyle='#0b0e13';x.fillRect(0,0,864,1152);
+  x.fillStyle='#e10600';x.fillRect(0,120,864,6);x.fillRect(0,1010,864,6);
+  x.fillStyle='#fff';x.textAlign='center';x.font='900 84px Arial';x.fillText('VELORA',432,110);
+  x.font='700 30px Arial';x.fillStyle='#ff3b32';x.fillText('MAIS QUE MÁQUINAS. UMA COMUNIDADE EM MOVIMENTO.',432,185);
+  x.fillStyle='#fff';x.font='800 44px Arial';x.fillText('ESCANEIE O QR CODE',432,270);
+  x.strokeStyle='#c0c6ce';x.lineWidth=6;x.strokeRect(222,310,420,420);
+  x.strokeStyle='#e10600';x.lineWidth=3;x.strokeRect(232,320,400,400);
+  x.drawImage(img,242,330,380,380);
+  x.fillStyle='#fff';x.font='800 40px Arial';x.fillText(c.name.toUpperCase(),432,810);
+  x.font='400 30px Arial';x.fillStyle='#c9d1d9';x.fillText(c.qrTarget==='perfil'?'Perfil do dono na VELORA':'Veículo, modificações e venda',432,865);
+  x.fillText('velorabrasil.vercel.app',432,960);
+  const a=document.createElement('a');a.download='velora-qr-'+c.name.replace(/\s+/g,'-').toLowerCase()+'.png';a.href=cv.toDataURL('image/png');a.click()};
+ img.src='https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=10&data='+encodeURIComponent(target)};
