@@ -353,3 +353,4 @@ documentados e aguardam ativação — nenhum deles é simulado.
 - Menu do Momento: editar legenda, excluir, salvar e visualizações (quem viu, com horário), com tabela `moment_views`.
 - Responsividade auditada para celular, tablet e PC, incluindo login e todas as seções.
 - Música nos Momentos e login Google seguem como próximas fases documentadas.
+- Endereço oficial gratuito: https://velorabrasil.vercel.app (Vercel, publica sozinho a cada push no GitHub).
