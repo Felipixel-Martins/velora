@@ -269,3 +269,8 @@ img{max-width:100%}*{box-sizing:border-box}body{overflow-x:hidden}
  .empty{padding:34px 18px}
  .empty h3,.empty p{overflow-wrap:break-word}
 }
+/* Botão de arquivo moderno */
+input[type=file]{background:#0d1117;border:1px dashed #39434f;border-radius:16px;padding:12px;color:#aeb7c2;cursor:pointer}
+input[type=file]::file-selector-button{background:#e10600;color:#fff;border:0;border-radius:999px;padding:11px 20px;margin-right:14px;font-weight:800;cursor:pointer;box-shadow:0 10px 26px rgba(225,6,0,.35);transition:.2s}
+input[type=file]::file-selector-button:hover{background:#ff1a12;transform:translateY(-1px)}
+input[type=file]:hover{border-color:#e10600}
