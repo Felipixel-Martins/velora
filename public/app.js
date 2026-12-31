@@ -6,28 +6,60 @@ const store={
   data:(k,d)=>JSON.parse(localStorage.getItem('velora_'+k)||JSON.stringify(d)),
   save:(k,v)=>localStorage.setItem('velora_'+k,JSON.stringify(v))
 };
+
+const SB={url:'https://xtxyktsagekwsffzfaef.supabase.co',key:'sb_publishable_3gijS_PsbNFe2Q7iU2_UWQ_lxIERks8'};
+const sbToken=()=>localStorage.getItem('velora_sb_token');
+async function sbFetch(path,opts={}){const r=await fetch(SB.url+path,{...opts,headers:{apikey:SB.key,Authorization:'Bearer '+(sbToken()||SB.key),'Content-Type':'application/json',...(opts.headers||{})}});
+ const t=await r.text();let d=null;try{d=JSON.parse(t)}catch(e){} if(!r.ok)throw new Error((d&&(d.msg||d.message||d.error_description))||'Erro de conexão com o Supabase');return d}
+let cloudMoments=[];
+async function loadCloudMoments(){try{const rows=await sbFetch('/rest/v1/moments?select=*&order=created_at.desc');
+ cloudMoments=rows.map(m=>({type:m.type,src:m.media_url,caption:m.caption,username:m.username,duration:m.duration,at:new Date(m.created_at).getTime()}));
+ if(!$('#app').hidden)render(window._view||'discover')}catch(e){}}
+async function cloudPublishMoment(media,caption){const u=currentUser();const uid=localStorage.getItem('velora_sb_uid');
+ if(!uid||!sbToken())throw new Error('Entre novamente para publicar na nuvem.');
+ const blob=await (await fetch(media.src)).blob();
+ const ext=media.type==='video'?'mp4':'jpg';const path=uid+'/'+Date.now()+'.'+ext;
+ const r=await fetch(SB.url+'/storage/v1/object/moments/'+path,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+sbToken(),'Content-Type':blob.type||(media.type==='video'?'video/mp4':'image/jpeg')},body:blob});
+ if(!r.ok)throw new Error('Falha no envio do arquivo para a nuvem.');
+ const media_url=SB.url+'/storage/v1/object/public/moments/'+path;
+ await sbFetch('/rest/v1/moments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:uid,username:u.username,type:media.type,media_url,caption:caption||null,duration:media.duration||null})});
+ await loadCloudMoments()}
+
 async function hash(text){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function currentUser(){return store.users().find(u=>u.username===store.session())}
 function syncUser(){const u=currentUser();if(!u)return;const ini=u.name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
   const a=$('#side-avatar'),b=$('#top-avatar'),n=$('#side-name'),h=$('#side-handle');
   if(a)a.textContent=ini;if(b)b.textContent=ini;if(n)n.textContent=u.name;if(h)h.textContent='@'+u.username}
 function showApp(){const u=currentUser();if(!u)return;syncUser();$('#auth').hidden=true;$('#app').hidden=false;
-  $('#hello').textContent='Olá, '+u.name.split(' ')[0];$('#handle').textContent='@'+u.username+(u.city?' · '+u.city+(u.state?'/'+u.state:''):'');render('discover')}
+  $('#hello').textContent='Olá, '+u.name.split(' ')[0];$('#handle').textContent='@'+u.username+(u.city?' · '+u.city+(u.state?'/'+u.state:''):'');render('discover');loadCloudMoments()}
 function tab(register){$('#tab-login').classList.toggle('active',!register);$('#tab-register').classList.toggle('active',register);
   $('#form-login').hidden=register;$('#form-register').hidden=!register}
 $('#tab-login').onclick=()=>tab(false);$('#tab-register').onclick=()=>tab(true);
 $('#google').onclick=()=>{$('#google-hint').textContent='O login com Google entra na fase do Supabase, com Client ID e domínio autorizados. Por enquanto, use e-mail e senha.'};
 $('#form-register').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
   const user={name:f.get('name').trim(),username:f.get('username').trim().toLowerCase(),email:f.get('email').trim().toLowerCase(),
-    city:f.get('city').trim(),state:f.get('state').trim().toUpperCase(),passwordHash:await hash(f.get('password'))};
-  const users=store.users();
-  if(users.some(u=>u.username===user.username||u.email===user.email)){$('#register-error').textContent='E-mail ou @usuário já cadastrado neste navegador.';return}
-  users.push(user);store.saveUsers(users);localStorage.setItem('velora_session',user.username);showApp()};
+    city:f.get('city').trim(),state:f.get('state').trim().toUpperCase()};
+  try{const d=await sbFetch('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:user.email,password:f.get('password')})});
+   if(!d.access_token){$('#register-error').textContent='Conta criada. Confirme o e-mail para entrar.';return}
+   localStorage.setItem('velora_sb_token',d.access_token);localStorage.setItem('velora_sb_uid',d.user.id);
+   await sbFetch('/rest/v1/profiles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({id:d.user.id,username:user.username,name:user.name,city:user.city,state:user.state})});
+   const users=store.users().filter(x=>x.username!==user.username);users.push(user);store.saveUsers(users);
+   localStorage.setItem('velora_session',user.username);showApp()}
+  catch(err){$('#register-error').textContent=err.message}};
 $('#form-login').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const id=f.get('identifier').trim().toLowerCase();
-  const u=store.users().find(x=>x.username===id||x.email===id);
-  if(!u||u.passwordHash!==await hash(f.get('password'))){$('#login-error').textContent='E-mail/usuário ou senha incorretos. Se ainda não tem conta, crie uma.';return}
-  localStorage.setItem('velora_session',u.username);showApp()};
-$('#logout').onclick=()=>{localStorage.removeItem('velora_session');location.reload()};
+  try{let email=id;
+   if(!id.includes('@')){const rows=await sbFetch('/rest/v1/profiles?username=eq.'+encodeURIComponent(id)+'&select=*');
+    if(!rows.length)throw new Error('Usuário não encontrado. Use seu e-mail.');
+    const local=store.users().find(x=>x.username===id);if(local)email=local.email;else throw new Error('Entre com seu e-mail nesta primeira vez neste aparelho.')}
+   const d=await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:f.get('password')})});
+   localStorage.setItem('velora_sb_token',d.access_token);localStorage.setItem('velora_sb_uid',d.user.id);
+   const prof=await sbFetch('/rest/v1/profiles?id=eq.'+d.user.id+'&select=*');
+   const p=prof[0]||{username:email.split('@')[0],name:email.split('@')[0]};
+   const user={name:p.name,username:p.username,email,city:p.city||'',state:p.state||''};
+   const users=store.users().filter(x=>x.username!==user.username);users.push(user);store.saveUsers(users);
+   localStorage.setItem('velora_session',user.username);showApp()}
+  catch(err){$('#login-error').textContent=err.message}};
+$('#logout').onclick=()=>{localStorage.removeItem('velora_session');localStorage.removeItem('velora_sb_token');localStorage.removeItem('velora_sb_uid');location.reload()};
 
 const views={
  discover:{label:'Discover',html:()=>`<h2 class="section-title">Discover</h2><div class="grid">
@@ -283,7 +315,7 @@ Object.assign(views,{
 });
 
 // ===== Momentos: fotos e vídeos curtos, 24h =====
-function activeMoments(){const now=Date.now();return store.data('moments',[]).filter(m=>now-m.at<24*3600*1000)}
+function activeMoments(){const now=Date.now();const local=store.data('moments',[]).filter(m=>now-m.at<24*3600*1000);const seen=new Set(cloudMoments.map(m=>m.src));return [...cloudMoments,...local.filter(m=>!seen.has(m.src))].filter(m=>now-m.at<24*3600*1000)}
 function momentStrip(){const ms=activeMoments();const u=currentUser();
  return `<div class="moment-strip">
  <button class="moment-dot moment-add" onclick="render('momentos')"><div class="moment-ring">+</div><small>Seu momento</small></button>
