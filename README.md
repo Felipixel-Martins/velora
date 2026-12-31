@@ -354,3 +354,31 @@ documentados e aguardam ativação — nenhum deles é simulado.
 - Responsividade auditada para celular, tablet e PC, incluindo login e todas as seções.
 - Música nos Momentos e login Google seguem como próximas fases documentadas.
 - Endereço oficial gratuito: https://velorabrasil.vercel.app (Vercel, publica sozinho a cada push no GitHub).
+
+## Atualização completa — 31/12/2026
+
+### Endereço oficial
+- Site público gratuito: https://velorabrasil.vercel.app (Vercel Hobby, publica sozinho a cada push no GitHub)
+- GitHub Pages continua como espelho: https://felipixel-martins.github.io/velora/
+
+### Contas e nuvem (Supabase gratuito)
+- Cadastro/login reais, perfis, Momentos e visualizações na nuvem
+- Garagem na nuvem: tabela `vehicles`, com ficha pública do veículo
+- Editor de Momentos em tela cheia 9:16: arrastar, zoom, texto, fontes, cores, emojis, efeitos, menu •••, editar/excluir/salvar e visualizações
+
+### Eventos, mapa e lives
+- Eventos reais Brasil e EUA (drift, arrancada, JDM, encontros), com botão oficial, Traçar rota e Waze
+- Interruptor Brasil/EUA em Eventos e no Mapa Automotivo
+- Lives automáticas ao vivo via YouTube Data API
+- Estúdio de live profissional: título, cidade, local, mini mapa do trajeto, câmera frontal/traseira, microfone, chat da sala, espectadores e encerrar live
+- Transmissão real entre usuários via LiveKit Cloud gratuito, com token gerado em `/api/livekit-token` e chaves guardadas nas variáveis da Vercel
+- Link do YouTube/Twitch colado no estúdio roda embutido dentro da VELORA
+
+### QR Code
+- Usuário escolhe destino: perfil ou veículo específico
+- Cartão oficial VELORA para baixar e imprimir, com QR real
+- Quem escaneia vê ficha, fotos, modificações e venda sem login; conta só para interagir ou navegar
+- Editar/excluir carro e moto na garagem
+
+### Próximas fases
+- Login Google, detecção automática de live do canal do usuário, música licenciada nos Momentos, domínio próprio e revisão jurídica/LGPD
