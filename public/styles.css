@@ -324,3 +324,5 @@ input,textarea,select{background:#0d1117;border:1px solid #2a3442;border-radius:
 .dyno{background:#0b0e13;border:1px solid #232d39;border-radius:22px;padding:24px;margin-top:18px}
 .mods-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;color:#c9d1d9}
 @media(max-width:820px){.mods-grid{grid-template-columns:1fr}.garage-profile{flex-direction:column}}
+.garage-profile{align-items:flex-start}
+#car-form{max-width:980px;margin:24px 0}
