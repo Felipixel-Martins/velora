@@ -789,3 +789,12 @@ window.detailSlide=(n,d)=>{const c=store.data('vehicles',[]).find(x=>x.name===n)
  window._dslide=window._dslide||{};let i=((window._dslide[n]||0)+d+c.photos.length)%c.photos.length;window._dslide[n]=i;
  const img=document.getElementById('detail-img');if(img)img.src=c.photos[i];
  const ct=document.getElementById('detail-count');if(ct)ct.textContent=(i+1)+'/'+c.photos.length};
+(async function(){const q=new URLSearchParams(location.search);const carro=q.get('carro');if(!carro)return;
+ const el=document.getElementById('public-vehicle');if(!el)return;
+ let v=null;try{const rows=await sbFetch('/rest/v1/vehicles?name=eq.'+encodeURIComponent(carro)+'&select=*');v=rows[0]}catch(e){}
+ if(!v&&carro==='Civic VTi')v={name:CIVIC.name,brand:CIVIC.brand,year:CIVIC.year,mods:CIVIC.mods,username:'felipe.gios'};
+ if(!v){el.innerHTML='<p>Veículo não encontrado na nuvem ainda.</p>';return}
+ el.innerHTML=`${v.photo_url?`<img src="${v.photo_url}" style="width:100%;border-radius:18px">`:''}
+ <p><b>${esc(v.brand||'')} ${esc(v.year||'')}</b> · dono @${esc(v.username||'')}</p>
+ <div style="text-align:left">${(v.mods||'').split('·').filter(Boolean).map(m=>{const i=m.indexOf(':');return `<p><span style="color:#ff6b61;text-transform:uppercase;font-size:.75rem;letter-spacing:.1em">${esc(m.slice(0,i).trim())}</span><br><b>${esc(m.slice(i+1).trim())}</b></p>`}).join('')}</div>
+ ${v.price?`<p>Preço: <b>${esc(v.price)}</b></p>`:''}`})();
