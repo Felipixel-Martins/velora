@@ -390,3 +390,7 @@ body:has(#auth:not([hidden])) .app{display:none!important}
 .panel label{margin:8px 0!important}
 }
 #auth[hidden]{display:none!important}
+.globe{background:radial-gradient(circle at 35% 32%,#2b4a6b,#0a1626 55%,#05080f 78%)!important;box-shadow:inset -40px -30px 80px rgba(0,0,0,.75),0 0 60px rgba(40,110,200,.25);animation:globeSpin 40s linear infinite}
+@keyframes globeSpin{from{background-position:0 0}to{background-position:620px 0}}
+.globe-pin{position:absolute;width:14px;height:14px;border-radius:50%;background:#e10600;border:2px solid #fff;cursor:pointer;z-index:3;box-shadow:0 0 0 6px rgba(225,6,0,.25);animation:pinPulse 1.6s ease-in-out infinite}
+@keyframes pinPulse{50%{box-shadow:0 0 0 12px rgba(225,6,0,.08)}}
