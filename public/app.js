@@ -733,3 +733,12 @@ window.endLive=()=>{if(window._lkRoom)window._lkRoom.disconnect();const v=docume
 window.sendChat=()=>{const i=document.getElementById('ls-msg');if(!i.value)return;const msg='<b>'+(currentUser().username||'Você')+':</b> '+i.value;document.getElementById('ls-chat').innerHTML+='<p>'+msg+'</p>';if(window._lkRoom)window._lkRoom.localParticipant.publishData(new TextEncoder().encode(msg),{reliable:true});i.value=''};
 const _origRender=window.render;
 window.render=function(name){_origRender(name);if(name==='lives')loadYtLives()};
+async function loadCloudVehicles(){try{const rows=await sbFetch('/rest/v1/vehicles?select=*&order=created_at.desc');
+ const mine=rows.filter(r=>r.username===(currentUser()||{}).username).map(r=>({name:r.name,brand:r.brand,year:r.year,photo:r.photo_url,photos:r.photo_url?[r.photo_url]:[],mods:r.mods||'',price:r.price||'',owner:r.username}));
+ const local=store.data('vehicles',[]);
+ const merged=[...mine,...local.filter(l=>!mine.some(m=>m.name===l.name))];
+ store.save('vehicles',merged);
+ window._allVehicles=rows.map(r=>({name:r.name,brand:r.brand,year:r.year,photo:r.photo_url,photos:r.photo_url?[r.photo_url]:[],mods:r.mods||'',price:r.price||'',owner:r.username}));
+}catch(e){}}
+const _showApp=showApp;
+showApp=function(){_showApp();loadCloudVehicles().then(()=>{if(window._view==='garagem'||window._view==='explorar')render(window._view)})};
