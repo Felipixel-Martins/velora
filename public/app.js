@@ -331,7 +331,7 @@ ${pills(['Meus Carros','Estatísticas & Histórico','Galeria'])}<div style="disp
   <p>7 fonte(s) ativa(s) · 2 aguardando validação. Eventos completos de fonte oficial são publicados; incompletos aguardam validação.</p></div>
   <div><button class="pill" onclick="render('mapa')">Mapa</button> <button class="pill active" onclick="render('organizador')">+ Criar evento</button></div></div>
   ${pills(['Todas as datas','Hoje','Esta semana','Este mês'])}
-  ${pills(['Todos','Encontros','Motos','Drift','Track Day','Arrancada','Exposições','Antigos','JDM','Tuning','Rebaixados','Off-road','Rally'])}
+  <div class="pills">${['Todos','Encontros','Motos','Drift','Track Day','Arrancada','Exposições','Antigos','JDM','Tuning','Rebaixados','Off-road','Rally'].map((c,i)=>`<button class="pill ${i==0?'active':''}" onclick="filterEvents('${c}',this)">${c}</button>`).join('')}</div>
   <div style="display:flex;align-items:center;gap:12px;margin:14px 0"><b>🇧🇷 Brasil</b><button id="country-toggle" onclick="toggleCountry()" style="width:64px;height:32px;border-radius:99px;border:1px solid #333;background:#1a1f26;position:relative;cursor:pointer"><span id="country-knob" style="position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#e10600;transition:.25s"></span></button><b>🇺🇸 EUA</b></div>
   <div class="grid" id="events-grid">${EVENTS.filter(e=>!/FL|TX|EUA/.test(e.place)).map(eventCard).join('')}</div><script>window._country='BR'</script>`},
  lives:{label:' Velora Live',html:()=>`<h2 class="section-title">Velora Live</h2>
@@ -747,3 +747,7 @@ window.liveTab=(tab,btn)=>{btn.parentNode.querySelectorAll('.pill').forEach(p=>p
  if(agora)agora.hidden=tab==='transmitir';
  if(trans)trans.hidden=tab!=='transmitir';
  if(tab==='eventos'&&agora)agora.scrollIntoView({behavior:'smooth'})};
+window.filterEvents=(cat,btn)=>{btn.parentNode.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));btn.classList.add('active');
+ const grid=document.getElementById('events-grid');if(!grid)return;
+ const list=EVENTS.filter(e=>(window._country==='US'?/FL|TX|EUA/.test(e.place):!/FL|TX|EUA/.test(e.place))&&(cat==='Todos'||e.cat===cat));
+ grid.innerHTML=list.length?list.map(eventCard).join(''):'<p style="color:#9aa3ae">Nenhum evento nesta categoria no momento.</p>'};
