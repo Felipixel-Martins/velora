@@ -382,3 +382,10 @@ body:has(#auth:not([hidden])) .app{display:none!important}
 .panel,.panel form,.panel button,.panel input{pointer-events:auto!important}
 .hero{pointer-events:none}
 .panel{position:relative;z-index:5}
+@media(max-width:820px){
+.hero .logo{max-width:120px!important}
+.hero p{font-size:.82rem!important}
+.panel{overflow:hidden!important;padding:16px!important}
+.panel h2{margin:0 0 10px;font-size:1.25rem}
+.panel label{margin:8px 0!important}
+}
