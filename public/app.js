@@ -103,7 +103,7 @@ const views={
 <div class="spec-row"><div><span>CV</span><br><b style="color:#7CFC00">${(c.mods||'').match(/Potência: ([^·]+)/)?.[1]||'—'}</b></div>
 <div><span>KGFM</span><br><b>${(c.mods||'').match(/Torque: ([^·]+)/)?.[1]||'—'}</b></div>
 <div><span>MODIFICAÇÕES</span><br><b style="color:#ff3b32">${c.mods?c.mods.split('·').length:0}</b></div></div>
-${c.mods?`<div class="dyno"><h4>⚡ LISTA DE MODIFICAÇÕES</h4><div class="mods-grid">${c.mods.split('·').map(m=>`<div>● ${esc(m.trim())}</div>`).join('')}</div></div>`:''}</article>`).join('')}</div>`
+${c.mods?`<div class="dyno"><h4> LISTA DE MODIFICAÇÕES</h4><div class="mods-grid">${c.mods.split('·').map(m=>`<div>● ${esc(m.trim())}</div>`).join('')}</div></div>`:''}</article>`).join('')}</div>`
    :empty('Sua garagem está vazia','Cadastre seu primeiro carro ou moto para começar seu banco de imagens e QR Code.')}</div>`}},
  lives:{label:'Velora Live',html:()=>`<h2 class="section-title">Lives de eventos</h2>
    <div class="tabs"><button class="active">Brasil</button><button>EUA</button></div>
@@ -188,7 +188,7 @@ window.render=function(name){$('#view').innerHTML=views[name].html();
 // Áreas completas da VELORA (base original)
 Object.assign(views,{
  momentos:{label:'Momentos',html:()=>{const m=store.data('momentos',[]);return `<h2 class="section-title">Momentos</h2>
-  <form class="card inline-form moments-publish" id="moment-form"><h3>📸 Novo Momento</h3><p class="hint">Toque para escolher foto ou vídeo, monte do seu jeito e publique para a comunidade por 24 horas.</p><label>Legenda<input name="text" required placeholder="O momento da sua máquina"></label>
+  <form class="card inline-form moments-publish" id="moment-form"><h3> Novo Momento</h3><p class="hint">Toque para escolher foto ou vídeo, monte do seu jeito e publique para a comunidade por 24 horas.</p><label>Legenda<input name="text" required placeholder="O momento da sua máquina"></label>
   <button class="primary">Publicar por 24 horas</button></form>
   ${m.length?`<div class="grid">${m.map(x=>`<article class="card"><h3>@${esc(x.username)}</h3><p>${esc(x.text)}</p></article>`).join('')}</div>`:empty('Nenhum Momento ainda','Publique o primeiro momento da sua garagem, do seu jeito, sem copiar ninguém.')}`}},
  explorar:{label:'Explorar Veículos',html:()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Explorar Veículos</h2>
@@ -215,26 +215,26 @@ function vehicleCard(c){const n=c.name.replace(/'/g,'');
  <span class="stage-badge">VELORA</span>
  ${(c.photos&&c.photos.length>1)?`<button class="ghost" style="position:absolute;left:10px;top:45%;width:auto;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.65)" onclick="event.stopPropagation();carSlide('${n}',-1)">‹</button>
  <button class="ghost" style="position:absolute;right:10px;top:45%;width:auto;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.65)" onclick="event.stopPropagation();carSlide('${n}',1)">›</button>
- <span style="position:absolute;bottom:10px;right:12px;background:rgba(0,0,0,.65);padding:3px 10px;border-radius:99px;font-size:.8rem">📷 ${c.photos.length}</span>`:''}
+ <span style="position:absolute;bottom:10px;right:12px;background:rgba(0,0,0,.65);padding:3px 10px;border-radius:99px;font-size:.8rem"> ${c.photos.length}</span>`:''}
  <button class="ghost" style="position:absolute;top:12px;left:12px;width:auto;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.65)" onclick="event.stopPropagation();vehicleMenu('${n}')">•••</button></div>`:''}
  <div style="padding:20px"><h3>${esc(c.name)}</h3><p style="color:#9aa3ae">Dono: Você · ${esc(c.brand||'')} ${esc(c.year||'')}</p>
  <div class="spec-row"><div><span>CV</span><br><b style="color:#7CFC00">${(c.mods||'').match(/Potência: ([^·]+)/)?.[1]||'—'}</b></div>
  <div><span>KGFM</span><br><b>${(c.mods||'').match(/Torque: ([^·]+)/)?.[1]||'—'}</b></div>
  <div><span>MODS</span><br><b style="color:#ff3b32">${c.mods?c.mods.split('·').length:0}</b></div></div>
  <div style="display:flex;gap:22px;align-items:center;border-top:1px solid #232d39;padding-top:14px">
- <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();likeVehicle('${n}',this)">♡ <span id="likes-${n}">0</span></button>
- <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();openVehicle('${n}')">💬 <span id="comments-${n}">0</span></button>
+ <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();likeVehicle('${n}',this)"> <span id="likes-${n}">0</span></button>
+ <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();openVehicle('${n}')">◐ <span id="comments-${n}">0</span></button>
  <button class="ghost" style="width:auto;border:0;background:none;margin-left:auto" onclick="event.stopPropagation();navigator.share?navigator.share({url:location.origin+'/?carro=${encodeURIComponent(c.name)}'}):navigator.clipboard.writeText(location.origin+'/?carro=${encodeURIComponent(c.name)}')">↗ Compartilhar</button>
  </div></div></article>`}
 window.vehicleMenu=n=>{const c=store.data('vehicles',[]).find(x=>x.name===n);if(!c)return;
  const el=document.createElement('div');el.id='vehicle-menu';
  el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:grid;place-items:center;padding:20px';
  el.innerHTML=`<div class="card" style="max-width:360px;width:100%"><h3>${esc(c.name)}</h3>
- <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove();editVehicle('${n}')">✏️ Editar</button></p>
- <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove();deleteVehicle('${n}')">🗑️ Excluir</button></p>
+ <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove();editVehicle('${n}')">Editar Editar</button></p>
+ <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove();deleteVehicle('${n}')">Excluir Excluir</button></p>
  <p><button class="ghost" style="width:100%" onclick="setQrTarget('${n}','carro')">QR → Veículo</button></p>
  <p><button class="ghost" style="width:100%" onclick="setQrTarget('${n}','perfil')">QR → Perfil</button></p>
- <p><button class="primary" onclick="downloadQr('${n}')">⬇ Baixar cartão QR</button></p>
+ <p><button class="primary" onclick="downloadQr('${n}')"> Baixar cartão QR</button></p>
  <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove()">Fechar</button></p></div>`;
  document.body.appendChild(el);loadVehicleComments(name)};
 views.garagem.html=()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Minha Garagem</h2>
@@ -263,7 +263,7 @@ async function ytLives(){const c=JSON.parse(localStorage.getItem('velora-yt')||'
  items=[...new Map(items.map(i=>[i.url,i])).values()];
  localStorage.setItem('velora-yt',JSON.stringify({t:Date.now(),items}));return items}
 function loadYtLives(){const el=document.getElementById('yt-lives');if(!el)return;
- ytLives().then(items=>{el.innerHTML=items.length?items.map(i=>`<article class="card" style="padding:0;overflow:hidden"><img src="${i.img}" style="width:100%;aspect-ratio:16/9;object-fit:cover"><div style="padding:16px"><span class="pill active">🔴 AO VIVO</span><h3>${esc(i.title)}</h3><p>${esc(i.channel)}</p><button class="primary" onclick="window.open('${i.url}','_blank')">Assistir live</button></div></article>`).join(''):'<p style="color:#9aa3ae">Nenhuma live automotiva ao vivo neste momento. A busca é automática e atualiza a cada 30 minutos.</p>'})}
+ ytLives().then(items=>{el.innerHTML=items.length?items.map(i=>`<article class="card" style="padding:0;overflow:hidden"><img src="${i.img}" style="width:100%;aspect-ratio:16/9;object-fit:cover"><div style="padding:16px"><span class="pill active">● AO VIVO</span><h3>${esc(i.title)}</h3><p>${esc(i.channel)}</p><button class="primary" onclick="window.open('${i.url}','_blank')">Assistir live</button></div></article>`).join(''):'<p style="color:#9aa3ae">Nenhuma live automotiva ao vivo neste momento. A busca é automática e atualiza a cada 30 minutos.</p>'})}
 
 const EVENTS=[{name:'Drift SC — Primeiro do Ano',cat:'Drift',date:'16 JAN · SÁB',place:'Balneário Camboriú/SC · Speedway Music Park',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=1200&auto=format&fit=crop',url:'https://www.instagram.com/reel/DhSy0blOzuG/'},
 {name:'ACE 2027 — Drift + Carona Radical',cat:'Drift',date:'23 JAN · SÁB',place:'Curitiba/PR · Parque Barigui',price:'Consulte o organizador',img:'https://images.unsplash.com/photo-1502877338535-766e1452684a?q=80&w=1200&auto=format&fit=crop',url:'https://www.instagram.com/p/DhTjne6ycpX/'},
@@ -284,9 +284,9 @@ const waze=q=>`https://waze.com/ul?q=${encodeURIComponent(q)}&navigate=yes`;
 function eventCard(e){return `<article class="card" style="padding:0;overflow:hidden"><div class="event-img" style="background-image:url('${e.img}')">
  <span class="pill active" style="position:absolute;top:14px;left:14px">${e.cat.toUpperCase()}</span>
  <div class="date-badge"><b>${e.date.split(' ')[0]}</b>${e.date.slice(3)}</div></div><div style="padding:20px">
- <h3>${e.name}</h3><p>📍 ${e.place}</p><p>${e.price} · 0 confirmados · 0 interessados</p>
+ <h3>${e.name}</h3><p> ${e.place}</p><p>${e.price} · 0 confirmados · 0 interessados</p>
  <button class="primary" onclick="window.open('${route(e.place)}','_blank')">Traçar rota</button>
- <button class="ghost" onclick="window.open('${waze(e.place)}','_blank')">Waze</button>${e.url?`<button class="primary" onclick="window.open('${e.url}','_blank')">🔴 Ver evento / Live</button>`:''}</div></article>`}
+ <button class="ghost" onclick="window.open('${waze(e.place)}','_blank')">Waze</button>${e.url?`<button class="primary" onclick="window.open('${e.url}','_blank')">● Ver evento / Live</button>`:''}</div></article>`}
 Object.assign(views,{
  discover:{label:'◎ Discover',html:()=>{const cars=store.data('vehicles',[]);return `
   <h3>◉ Momentos <small style="color:#8b949e">· 24h na estrada</small> <a href="#" onclick="render('momentos');return false" style="float:right;background:#e10600;color:#fff;text-decoration:none;padding:10px 18px;border-radius:99px;font-size:.9rem;font-weight:800;box-shadow:0 10px 24px rgba(225,6,0,.35)">＋ Publicar momento</a></h3>
@@ -296,17 +296,17 @@ Object.assign(views,{
   <div class="pills"><button class="pill active" onclick="render('garagem')">+ Adicionar meu veículo</button>
   <button class="pill" onclick="render('lives')">Velora Live</button><button class="pill" onclick="render('eventos')">Ver eventos</button></div>
   <p><b style="color:#ff3b32">3</b> eventos no calendário &nbsp; <b style="color:#ff3b32">0</b> lives agora &nbsp; <b style="color:#ff3b32">${cars.length}</b> veículos na plataforma &nbsp; <b style="color:#ff3b32">0</b> clubes</p></section>`}},
- garagem:{label:'🚗 Garagem',html:()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Minha Garagem</h2>
+ garagem:{label:' Garagem',html:()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Minha Garagem</h2>
   <div class="garage-profile"><div style="display:flex;gap:22px"><div style="width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#e10600,#111);display:grid;place-items:center;font-size:3rem;font-weight:900;flex:none">${esc((currentUser().name||currentUser().username||'V')[0].toUpperCase())}</div><div><h3 style="font-size:2rem;margin:0">${esc(currentUser().name||currentUser().username||'Piloto VELORA')}</h3>
 <p style="color:#9aa3ae">@${esc(currentUser().username||'')} · ${esc(currentUser().city||'')} ${esc(currentUser().state||'')}</p><p>${esc(currentUser().bio||'Construindo projetos e vivendo o universo automotivo na VELORA.')}</p>
 <div class="garage-stats"><div><b>${cars.length}</b><span>VEÍCULOS</span></div><div><b>0</b><span>EVENTOS</span></div><div><b>0</b><span>KM PERCORRIDOS</span></div></div></div></div>
 <div style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(location.origin+'/?perfil='+(currentUser().username||''))}" width="150" style="background:#fff;padding:8px;border-radius:14px">
-<p><button class="ghost" onclick="window.open('${location.origin}/?perfil=${currentUser().username||''}','_blank')">Compartilhar perfil</button></p><p><a class="ghost" download="velora-qr-perfil.png" href="https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=${encodeURIComponent(location.origin+'/?perfil='+(currentUser().username||''))}">⬇ Baixar QR</a></p></div></div>
+<p><button class="ghost" onclick="window.open('${location.origin}/?perfil=${currentUser().username||''}','_blank')">Compartilhar perfil</button></p><p><a class="ghost" download="velora-qr-perfil.png" href="https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=${encodeURIComponent(location.origin+'/?perfil='+(currentUser().username||''))}"> Baixar QR</a></p></div></div>
 ${pills(['Meus Carros','Estatísticas & Histórico','Galeria'])}<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:1.6rem">COLEÇÃO DA GARAGEM</h3><button class="primary" onclick="const f=document.getElementById('car-form');f.hidden=!f.hidden;if(!f.hidden)f.scrollIntoView({behavior:'smooth'})" style="padding:9px 16px;font-size:.9rem;width:auto;flex:none">+ Adicionar Carro</button></div>
   <form class="card inline-form" id="car-form" hidden><h3>Adicionar veículo</h3>
   <label>Nome do veículo<input name="name" required placeholder="Ex.: Meu projeto"></label>
   <div class="row"><label>Marca<input name="brand" placeholder="Marca"></label><label>Ano<input name="year" placeholder="2026"></label></div>
-  <h4>🏎️ Ficha técnica e modificações</h4>
+  <h4> Ficha técnica e modificações</h4>
   <div class="row"><label>Motor<input name="motor" placeholder="Ex.: K20 turbo"></label><label>Potência (cv/hp)<input name="hp" placeholder="Ex.: 320 cv"></label></div>
   <div class="row"><label>Torque<input name="torque" placeholder="Ex.: 38 kgfm"></label><label>Câmbio<input name="cambio" placeholder="Manual 6 marchas"></label></div>
   <div class="row"><label>Rodas<input name="rodas" placeholder="Ex.: Volk TE37 18x9"></label><label>Pneus<input name="pneus" placeholder="Ex.: 245/40 R18 semi-slick"></label></div>
@@ -320,11 +320,11 @@ ${pills(['Meus Carros','Estatísticas & Histórico','Galeria'])}<div style="disp
   ${cars.length?`<div class="grid">${cars.map(c=>vehicleCard(c)).join('')}</div>`
   :empty('Sua garagem está vazia','Cadastre seu carro, moto, clássico ou projeto: ficha técnica completa, galeria, QR Code para adesivo e opção de colocar à venda.')}
   <h3>◎ Explorar veículos da comunidade</h3>${empty('Nenhum outro veículo por aqui ainda','Quando outros membros cadastrarem carros e motos, as garagens públicas aparecem nesta seção.')}`}},
- explorar:{label:'🔍 Explorar',html:()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Explorar Veículos</h2>
+ explorar:{label:' Explorar',html:()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Explorar Veículos</h2>
   <p style="color:#9aa3ae">Garagens públicas da comunidade VELORA</p>${pills(['Todos','Carro','Moto','Caminhão','Off-road','Clássico','Projeto','À venda','Favoritos'])}
   ${cars.length?`<div class="grid">${cars.map(c=>vehicleCard(c)).join('')}</div>`
   :empty('Nenhum veículo cadastrado ainda','A plataforma está limpa e pronta para uso real: cadastre o primeiro veículo da VELORA.')}`}},
- eventos:{label:'📅 Eventos',html:()=>`<h2 class="section-title">Eventos Automotivos</h2>
+ eventos:{label:' Eventos',html:()=>`<h2 class="section-title">Eventos Automotivos</h2>
   <p style="color:#9aa3ae">Calendário nacional de carros e motos · confirme presença e veja no mapa</p>
   <div class="notice"><div><h3>Atualização automática diária — Brasil</h3>
   <p>7 fonte(s) ativa(s) · 2 aguardando validação. Eventos completos de fonte oficial são publicados; incompletos aguardam validação.</p></div>
@@ -333,25 +333,25 @@ ${pills(['Meus Carros','Estatísticas & Histórico','Galeria'])}<div style="disp
   ${pills(['Todos','Encontros','Motos','Drift','Track Day','Arrancada','Exposições','Antigos','JDM','Tuning','Rebaixados','Off-road','Rally'])}
   <div style="display:flex;align-items:center;gap:12px;margin:14px 0"><b>🇧🇷 Brasil</b><button id="country-toggle" onclick="toggleCountry()" style="width:64px;height:32px;border-radius:99px;border:1px solid #333;background:#1a1f26;position:relative;cursor:pointer"><span id="country-knob" style="position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#e10600;transition:.25s"></span></button><b>🇺🇸 EUA</b></div>
   <div class="grid" id="events-grid">${EVENTS.filter(e=>!/FL|TX|EUA/.test(e.place)).map(eventCard).join('')}</div><script>window._country='BR'</script>`},
- lives:{label:'📡 Velora Live',html:()=>`<h2 class="section-title">Velora Live</h2>
+ lives:{label:' Velora Live',html:()=>`<h2 class="section-title">Velora Live</h2>
   <p style="color:#9aa3ae">Lives de eventos do Brasil e dos EUA, transmissões da comunidade e seu estúdio</p>
   ${pills(['Ao vivo agora','Lives de eventos','Transmitir'])}
   <div class="notice"><div><h3>Grade automática diária — Brasil e EUA</h3>
   <p>Só entram transmissões oficiais verificáveis (YouTube/Twitch do evento); sem link oficial, a grade fica vazia — nada é inventado nem retransmitido sem permissão.</p></div></div>
-  <h3 class="live-section-title">🔴 Ao vivo agora</h3><p class="live-section-sub">Transmissões automotivas acontecendo neste momento</p><div class="grid" id="yt-lives"><p style="color:#9aa3ae">Buscando lives ao vivo…</p></div><script>loadYtLives()</script>${pills(['Todos','Brasil','EUA'])}${pills(['Todas','Encontros','Corrida','Drift','Arrancada','Track Day','Exposição','Rally','Motoclubes'])}
+  <h3 class="live-section-title">● Ao vivo agora</h3><p class="live-section-sub">Transmissões automotivas acontecendo neste momento</p><div class="grid" id="yt-lives"><p style="color:#9aa3ae">Buscando lives ao vivo…</p></div><script>loadYtLives()</script>${pills(['Todos','Brasil','EUA'])}${pills(['Todas','Encontros','Corrida','Drift','Arrancada','Track Day','Exposição','Rally','Motoclubes'])}
   
-<h3 class="live-section-title">🎥 Seu estúdio</h3><p class="live-section-sub">Transmita direto da VELORA ou cole o link da sua live</p><div class="card" id="live-studio"><h3>🎥 Transmitir ao vivo na VELORA</h3>
+<h3 class="live-section-title"> Seu estúdio</h3><p class="live-section-sub">Transmita direto da VELORA ou cole o link da sua live</p><div class="card" id="live-studio"><h3> Transmitir ao vivo na VELORA</h3>
 <label>Título da live<input id="ls-title" placeholder="Ex.: Drift em Balneário Camboriú"></label>
 <div class="row"><label>Cidade<input id="ls-city" placeholder="Balneário Camboriú/SC"></label>
 <label>Local do evento<input id="ls-place" placeholder="Speedway Music Park"></label></div>
 <label>Ou cole o link da transmissão (YouTube/Twitch)<input id="ls-link" placeholder="https://youtube.com/live/..."></label>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
-<button class="primary" onclick="startCam('environment')">📷 Câmera traseira</button>
-<button class="ghost" onclick="startCam('user')">🤳 Câmera frontal</button>
-<button class="primary" onclick="goLive()">🔴 Entrar ao vivo</button>
-<button class="ghost" onclick="toggleMic()">🎙️ Microfone</button>
-<button class="ghost" onclick="toggleCam()">📷 Câmera</button>
-<button class="ghost" onclick="endLive()" style="border-color:#e10600;color:#ff6b61">⏹ Encerrar live</button>
+<button class="primary" onclick="startCam('environment')"> Câmera traseira</button>
+<button class="ghost" onclick="startCam('user')"> Câmera frontal</button>
+<button class="primary" onclick="goLive()">● Entrar ao vivo</button>
+<button class="ghost" onclick="toggleMic()"> Microfone</button>
+<button class="ghost" onclick="toggleCam()"> Câmera</button>
+<button class="ghost" onclick="endLive()" style="border-color:#e10600;color:#ff6b61"> Encerrar live</button>
 <span id="ls-viewers" class="hint"></span></div>
 <video id="ls-video" autoplay muted playsinline style="width:100%;border-radius:16px;background:#000;aspect-ratio:16/9"></video>
 <div id="ls-embed"></div>
@@ -376,7 +376,7 @@ window.goLive=async()=>{try{
  document.getElementById('ls-map').src='https://www.google.com/maps?q='+encodeURIComponent(place+' '+city)+'&output=embed';
  if(link){const id=(link.match(/(?:v=|live\/|youtu.be\/)([\w-]{6,})/)||[])[1];
   document.getElementById('ls-embed').innerHTML=id?'<iframe width="100%" height="360" src="https://www.youtube.com/embed/'+id+'?autoplay=1" allowfullscreen style="border:0;border-radius:16px"></iframe>':'<button class="primary" onclick="window.open(\''+link+'\',\'_blank\')">Assistir transmissão</button>'}
- document.getElementById('ls-chat').innerHTML+='<p>🔴 Você está ao vivo na VELORA</p>'};
+ document.getElementById('ls-chat').innerHTML+='<p>● Você está ao vivo na VELORA</p>'};
 window.sendChat=()=>{const i=document.getElementById('ls-msg');if(!i.value)return;const msg='<b>'+(currentUser().username||'Você')+':</b> '+i.value;document.getElementById('ls-chat').innerHTML+='<p>'+msg+'</p>';if(window._lkRoom)window._lkRoom.localParticipant.publishData(new TextEncoder().encode(msg),{reliable:true});i.value=''};
 </script>
 <form class="card inline-form" id="live-form"><h3>Cadastrar transmissão oficial</h3>
@@ -385,18 +385,18 @@ window.sendChat=()=>{const i=document.getElementById('ls-msg');if(!i.value)retur
   <button class="primary">Cadastrar transmissão</button></form>
   ${store.data('lives',[]).length?store.data('lives',[]).map(l=>`<article class="card"><h3>${esc(l.title)}</h3><button class="ghost" onclick="window.open('${esc(l.url)}','_blank')">Assistir</button></article>`).join('')
   :empty('Nenhuma transmissão oficial na grade','A grade é atualizada automaticamente todos os dias a partir de canais oficiais do Brasil e dos EUA.')}`},
- mapa:{label:'📍 Mapa',html:()=>`<h2 class="section-title">Mapa Automotivo</h2>
+ mapa:{label:' Mapa',html:()=>`<h2 class="section-title">Mapa Automotivo</h2>
   <p style="color:#9aa3ae">Eventos e transmissões ao vivo pelo Brasil. Toque em um marcador ou na lista.</p>
   ${pills(['Tudo','Eventos','Lives'])}
   <div style="display:flex;align-items:center;gap:12px;margin:14px 0"><b>🇧🇷 Brasil</b><button onclick="toggleMapCountry()" style="width:64px;height:32px;border-radius:99px;border:1px solid #333;background:#1a1f26;position:relative;cursor:pointer"><span id="map-knob" style="position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#e10600;transition:.25s"></span></button><b>🇺🇸 EUA</b></div>
   <div class="grid" id="map-grid">${EVENTS.filter(e=>!/FL|TX|EUA/.test(e.place)).map(e=>`<article class="card"><h3>${e.name}</h3><p>${e.place}</p>
   <button class="primary" onclick="window.open('${route(e.place)}','_blank')">Traçar rota</button>
   <button class="ghost" onclick="window.open('${waze(e.place)}','_blank')">Waze</button></article>`).join('')}</div>`},
- livemap:{label:'🌐 Live Map',html:()=>`<h2 class="section-title">Live Map</h2>
+ livemap:{label:' Live Map',html:()=>`<h2 class="section-title">Live Map</h2>
   <p style="color:#9aa3ae">A VELORA girando: lives com localização compartilhada e eventos confirmados.</p>
   ${pills(['Transmissões ao vivo','Eventos','Mapa 2D'])}<div class="globe"></div>
   <p style="text-align:center;color:#9aa3ae">3 eventos confirmados no mapa · 0 lives agora</p>`},
- comunidade:{label:'👥 Comunidade',html:()=>{const posts=store.data('posts',[]);return `<h2 class="section-title">Comunidade</h2>
+ comunidade:{label:' Comunidade',html:()=>{const posts=store.data('posts',[]);return `<h2 class="section-title">Comunidade</h2>
   <p style="color:#9aa3ae">Feed de quem vive carros e motos — ordenado por relevância e seus interesses</p>
   <h3>◉ Momentos <small style="color:#8b949e">· 24h na estrada</small></h3>
   ${pills(['Tudo','JDM','Superesportivos','Motos','Off-road','Clássicos','Drift','Eventos locais','Encontros','+ Enquete','+ Momento'])}
@@ -408,7 +408,7 @@ window.sendChat=()=>{const i=document.getElementById('ls-msg');if(!i.value)retur
   <div class="grid"><article class="card"><h3>Clubes e organizadores</h3><p>Nenhum clube ou organizador cadastrado ainda.</p></article>
   <article class="card"><h3>Seus interesses</h3><p>Defina interesses no seu perfil para personalizar o feed.</p>
   <button class="ghost" onclick="render('perfil')">Editar interesses</button></article></div>`}},
- marketplace:{label:'🛍 Marketplace',html:()=>{const ads=store.data('ads',[]);return `<h2 class="section-title">Marketplace</h2>
+ marketplace:{label:' Marketplace',html:()=>{const ads=store.data('ads',[]);return `<h2 class="section-title">Marketplace</h2>
   <p style="color:#9aa3ae">Carros, motos, peças e serviços da comunidade</p>
   ${pills(['Tudo','Carros','Motos','Peças','Acessórios','Rodas','Pneus','Equipamentos','Serviços'])}
   <form class="card inline-form" id="ad-form"><h3>Anunciar</h3>
@@ -417,7 +417,7 @@ window.sendChat=()=>{const i=document.getElementById('ls-msg');if(!i.value)retur
   <button class="primary">Criar anúncio</button></form>
   ${ads.length?`<div class="grid">${ads.map(a=>`<article class="card"><h3>${esc(a.title)}</h3><p>R$ ${esc(a.price||'a combinar')}</p><small>@${esc(a.username)}</small></article>`).join('')}</div>`
   :empty('Nenhum anúncio ainda','O marketplace começa limpo: nenhum anúncio fictício. Publique o primeiro.')}`}},
- organizador:{label:'🏆 Organizador',html:()=>{const evs=store.data('myevents',[]);return `<h2 class="section-title">Painel do Organizador</h2>
+ organizador:{label:' Organizador',html:()=>{const evs=store.data('myevents',[]);return `<h2 class="section-title">Painel do Organizador</h2>
   <p style="color:#9aa3ae">Seus eventos, participantes e atualizações</p>
   <div class="stats"><div class="stat"><b>${evs.length}</b><span>MEUS EVENTOS</span></div>
   <div class="stat"><b>0</b><span>CONFIRMADOS</span></div><div class="stat"><b>0</b><span>INTERESSADOS</span></div></div>
@@ -448,7 +448,7 @@ window.sendChat=()=>{const i=document.getElementById('ls-msg');if(!i.value)retur
   <label>Patrocinadores e serviços<input name="sponsors" value="${esc(u.sponsors||'')}" placeholder="Marcas parceiras, oficina ou serviços"></label>
   <label>Interesses<input name="interests" value="${esc(u.interests||'')}" placeholder="JDM, drift, clássicos..."></label>
   <button class="primary">Salvar perfil</button><p class="hint" id="profile-ok"></p></form>`}},
- configuracoes:{label:'⚙ Configurações',html:()=>{const u=currentUser();return `<h2 class="section-title">Configurações</h2>
+ configuracoes:{label:' Configurações',html:()=>{const u=currentUser();return `<h2 class="section-title">Configurações</h2>
   <p style="color:#9aa3ae">Conta, privacidade, notificações e seus dados (LGPD)</p>
   <article class="card"><h3>Conta</h3><p><b>${esc(u.name)}</b><br>@${esc(u.username)} · ${esc(u.email)}</p>
   <button class="pill active" onclick="render('perfil')">Editar perfil</button>
@@ -479,10 +479,10 @@ window.openMoment=function(i){const ms=activeMoments();const m=ms[i];if(!m)retur
  const el=document.createElement('div');el.className='moment-viewer';
  el.innerHTML=`<div class="moment-stage"><div class="moment-bar"><i></i></div>
  <div class="moment-meta"><strong>@${esc(m.username)}</strong><span><button class="moment-close" id="mv-menu" aria-label="Opções">•••</button>
- <button class="moment-close" aria-label="Fechar">✕</button></span></div>
+ <button class="moment-close" aria-label="Fechar"></button></span></div>
  ${m.type==='video'?`<video src="${m.src}" autoplay playsinline></video>`:`<img src="${m.src}" alt="">`}
  ${m.overlay?`<div class="moment-overlay" style="${overlayCss(m.overlayStyle)}">${esc(m.overlay)}</div>`:''}${m.caption?`<div class="moment-caption">${esc(m.caption)}</div>`:''}
- ${mine?`<button class="mv-views-btn" id="mv-views">👁 Visualizações</button>`:''}
+ ${mine?`<button class="mv-views-btn" id="mv-views"> Visualizações</button>`:''}
  <div class="mv-sheet" id="mv-sheet" hidden></div></div>`;
  document.body.appendChild(el);
  const bar=el.querySelector('.moment-bar i');requestAnimationFrame(()=>{bar.style.transitionDuration=secs+'s';bar.style.width='100%'});
@@ -494,12 +494,12 @@ window.openMoment=function(i){const ms=activeMoments();const m=ms[i];if(!m)retur
  const sheet=el.querySelector('#mv-sheet');
  async function showViews(){pause();sheet.hidden=false;sheet.innerHTML='<h4>Quem visualizou</h4><p>Carregando...</p>';
   try{const rows=await sbFetch('/rest/v1/moment_views?moment_id=eq.'+m.id+'&select=viewer_username,created_at&order=created_at.desc');
-   sheet.innerHTML='<h4>👁 '+rows.length+' visualização(ões)</h4>'+(rows.length?rows.map(r=>'<p>@'+esc(r.viewer_username)+' · '+new Date(r.created_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</p>').join(''):'<p>Ninguém visualizou ainda.</p>')}
+   sheet.innerHTML='<h4> '+rows.length+' visualização(ões)</h4>'+(rows.length?rows.map(r=>'<p>@'+esc(r.viewer_username)+' · '+new Date(r.created_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</p>').join(''):'<p>Ninguém visualizou ainda.</p>')}
   catch(e){sheet.innerHTML='<p>Visualizações ainda não ativadas no banco.</p>'}}
  el.querySelector('#mv-menu').onclick=()=>{pause();sheet.hidden=!sheet.hidden;
   sheet.innerHTML=`<h4>Opções do Momento</h4>
-  ${mine?`<button id="mv-edit">✎ Editar legenda</button><button id="mv-del">🗑 Excluir</button><button id="mv-see">👁 Visualizações</button>`:''}
-  <button id="mv-save">⬇ Salvar no aparelho</button>`;
+  ${mine?`<button id="mv-edit"> Editar legenda</button><button id="mv-del"> Excluir</button><button id="mv-see"> Visualizações</button>`:''}
+  <button id="mv-save"> Salvar no aparelho</button>`;
   const ed=sheet.querySelector('#mv-edit');if(ed)ed.onclick=()=>{close();editMoment(m.id)};
   const del=sheet.querySelector('#mv-del');if(del)del.onclick=()=>{close();deleteMoment(m.id)};
   const see=sheet.querySelector('#mv-see');if(see)see.onclick=showViews;
@@ -517,7 +517,7 @@ views.momentos={label:'Momentos',html:()=>{const ms=activeMoments();return `
  <div class="moments-hero-badge">◉</div></div>
  ${momentStrip()}
  <form class="card inline-form" id="moment-form"><h3>Publicar momento</h3>
- <label class="upload-drop">📷 Toque para escolher foto ou vídeo curto
+ <label class="upload-drop"> Toque para escolher foto ou vídeo curto
  <input name="media" type="file" accept="image/*,video/*" required style="display:block;margin:14px auto 0"></label>
  <div id="moment-preview"></div>
  <div class="moment-effects" id="moment-effects">${[['original','Original'],['racing','Racing'],['noturno','Noturno'],['cromo','Cromo'],['sunset','Sunset'],['pb','P&B']].map(([k,n],i)=>`<button type="button" data-effect="${k}" class="${i?'':'active'}">${n}</button>`).join('')}
@@ -530,18 +530,18 @@ views.momentos={label:'Momentos',html:()=>{const ms=activeMoments();return `
    <option value="Georgia,serif">Clássica</option><option value="'Comic Sans MS',cursive">Divertida</option>
    <option value="'Courier New',monospace">Mono</option></select></label>
   <div class="overlay-colors" id="overlay-colors">${['#ffffff','#e10600','#ffd60a','#00e5ff','#7CFC00','#ff7ac8','#000000'].map((c,i)=>`<button type="button" data-color="${c}" style="background:${c}" class="${i?'':'active'}" aria-label="Cor"></button>`).join('')}</div>
-  <div class="overlay-emojis" id="overlay-emojis">${['🔥','🏎️','🏍️','💨','❤️','😎','🚦','🏁','⚡','🌙'].map(e=>`<button type="button">${e}</button>`).join('')}</div>
+  <div class="overlay-emojis" id="overlay-emojis">${['','','️','','️','','','','',''].map(e=>`<button type="button">${e}</button>`).join('')}</div>
   <p class="hint">Arraste o texto sobre a prévia para posicionar.</p>
  </div>
  <label>Legenda<input name="caption" maxlength="120" placeholder="Onde você está rodando?"></label>
  <button class="primary">Publicar momento</button>
- <p class="hint" id="moment-msg">${localStorage.getItem('velora_sb_token')?'':'⚠ Você está com uma conta antiga deste navegador. Saia e crie uma conta nova para publicar na nuvem e ver Editar/Excluir.'}</p></form>
+ <p class="hint" id="moment-msg">${localStorage.getItem('velora_sb_token')?'':' Você está com uma conta antiga deste navegador. Saia e crie uma conta nova para publicar na nuvem e ver Editar/Excluir.'}</p></form>
  ${ms.length?`<div class="grid">${ms.map((m,i)=>`<article class="card" style="padding:0;overflow:hidden;cursor:pointer" onclick="openMoment(${i})">
    <div style="position:relative">${m.type==='video'?`<video src="${m.src}" muted playsinline style="width:100%;height:320px;object-fit:cover;display:block"></video>`
    :`<img src="${m.src}" alt="" style="width:100%;height:320px;object-fit:cover;display:block">`}
    ${m.overlay?`<div class="moment-overlay" style="${overlayCss(m.overlayStyle)}">${esc(m.overlay)}</div>`:''}</div>
    <div style="padding:16px"><strong>@${esc(m.username)}</strong><p>${esc(m.caption||'')}</p>
- ${m.id&&m.user_id===localStorage.getItem('velora_sb_uid')?`<div class="moment-actions"><button onclick="event.stopPropagation();editMoment('${m.id}')">✎ Editar</button><button onclick="event.stopPropagation();deleteMoment('${m.id}')">🗑 Excluir</button></div>`:''}</div></article>`).join('')}</div>`
+ ${m.id&&m.user_id===localStorage.getItem('velora_sb_uid')?`<div class="moment-actions"><button onclick="event.stopPropagation();editMoment('${m.id}')"> Editar</button><button onclick="event.stopPropagation();deleteMoment('${m.id}')"> Excluir</button></div>`:''}</div></article>`).join('')}</div>`
  :empty('Nenhum momento ativo','Publique a primeira foto ou vídeo curto da estrada.')}`}};
 
 $('#nav').innerHTML=['discover','garagem','explorar','eventos','lives','mapa','livemap','comunidade','marketplace','organizador','configuracoes'].map(k=>[k,views[k]]).map(([k,v])=>`<button data-view="${k}" onclick="render('${k}')">${v.label}</button>`).join('');
@@ -574,14 +574,14 @@ showApp();
    <div class="story-top">
      <button class="story-close" type="button">×</button>
      <button data-panel="text" type="button" title="Texto">Aa</button>
-     <button data-panel="emoji" type="button" title="Emojis">😊</button>
-     <button data-panel="effects" type="button" title="Efeitos">✨</button>
-     <button data-panel="music" type="button" title="Música">♪</button>
+     <button data-panel="emoji" type="button" title="Emojis"></button>
+     <button data-panel="effects" type="button" title="Efeitos"></button>
+     <button data-panel="music" type="button" title="Música"></button>
    </div>
    <div class="story-panel" hidden></div>
    <div class="story-bottom">
      <input class="story-caption" placeholder="Legenda do Momento">
-     <button class="story-send" type="button" title="Publicar">➜</button>
+     <button class="story-send" type="button" title="Publicar"></button>
    </div>
    <input type="file" accept="image/*,video/*" hidden>
   </div>`;
@@ -613,9 +613,9 @@ showApp();
      <input type="range" min="16" max="64" value="${ov.size}" style="width:100%;accent-color:#e10600">
      <div class="overlay-colors">${['#ffffff','#e10600','#ffd60a','#00e5ff','#7CFC00','#ff7ac8','#000000'].map(c=>`<button type="button" data-c="${c}" style="background:${c};width:34px;height:34px;border-radius:50%;border:2px solid #fff3"></button>`).join('')}</div>
      <div class="moment-effects">${[['Moderna','Inter,Arial'],['Racing',"'Space Grotesk',Arial"],['Clássica','Georgia,serif'],['Divertida',"'Comic Sans MS',cursive"],['Mono',"'Courier New',monospace"]].map(f=>`<button type="button" class="pill" data-f="${f[1]}">${f[0]}</button>`).join('')}</div>`;
-   if(panel==='emoji')pan.innerHTML=`<div class="overlay-emojis">${['🔥','🏎️','🏍️','💨','❤️','😎','🚦','🏁','⚡','🌙'].map(e=>`<button type="button" class="pill" data-e="${e}">${e}</button>`).join('')}</div>`;
+   if(panel==='emoji')pan.innerHTML=`<div class="overlay-emojis">${['','','️','','️','','','','',''].map(e=>`<button type="button" class="pill" data-e="${e}">${e}</button>`).join('')}</div>`;
    if(panel==='effects')pan.innerHTML=`<div class="moment-effects">${[['Original','none'],['Racing','contrast(1.25) saturate(1.4)'],['Noturno','brightness(.75) contrast(1.2)'],['Cromo','grayscale(.7) contrast(1.2)'],['Sunset','sepia(.45) saturate(1.5) hue-rotate(-12deg)'],['P&B','grayscale(1)']].map(f=>`<button type="button" class="pill" data-filter="${f[1]}">${f[0]}</button>`).join('')}</div>`;
-   if(panel==='music')pan.innerHTML=`<p class="hint">Música nos Momentos entra na próxima fase, com catálogo licenciado. Por enquanto, capricha no texto e nos efeitos. 🎵</p>`;
+   if(panel==='music')pan.innerHTML=`<p class="hint">Música nos Momentos entra na próxima fase, com catálogo licenciado. Por enquanto, capricha no texto e nos efeitos. </p>`;
    const ti=pan.querySelector('input[type=text]');
    if(ti){ti.value=txt.textContent;ti.oninput=()=>{txt.textContent=ti.value;paint()};ti.focus()}
    const rg=pan.querySelector('input[type=range]');if(rg)rg.oninput=()=>{ov.size=+rg.value;paint()};
@@ -669,8 +669,8 @@ window.toggleMic=()=>{if(window._lkRoom)window._lkRoom.localParticipant.setMicro
 window.toggleCam=()=>{if(window._lkRoom)window._lkRoom.localParticipant.setCameraEnabled(!window._lkRoom.localParticipant.isCameraEnabled)};
 window.endLive=()=>{if(window._lkRoom){window._lkRoom.disconnect();window._lkRoom=null}
  const v=document.getElementById('ls-video');if(v&&v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());
- document.getElementById('ls-chat').innerHTML+='<p>⏹ Live encerrada. Obrigado por assistir na VELORA!</p>'};
-setInterval(()=>{const el=document.getElementById('ls-viewers');if(el&&window._lkRoom)el.textContent='👁 '+(window._lkRoom.remoteParticipants.size+1)+' na sala'},2000);
+ document.getElementById('ls-chat').innerHTML+='<p> Live encerrada. Obrigado por assistir na VELORA!</p>'};
+setInterval(()=>{const el=document.getElementById('ls-viewers');if(el&&window._lkRoom)el.textContent=' '+(window._lkRoom.remoteParticipants.size+1)+' na sala'},2000);
 
 window.openVehicle=name=>{const c=store.data('vehicles',[]).find(x=>x.name===name);if(!c)return;
  const target=location.origin+'/?carro='+encodeURIComponent(c.name);
@@ -682,9 +682,9 @@ window.openVehicle=name=>{const c=store.data('vehicles',[]).find(x=>x.name===nam
  <div class="spec-row"><div><span>CV</span><br><b style="color:#7CFC00">${(c.mods||'').match(/Potência: ([^·]+)/)?.[1]||'—'}</b></div>
  <div><span>KGFM</span><br><b>${(c.mods||'').match(/Torque: ([^·]+)/)?.[1]||'—'}</b></div>
  <div><span>PREÇO</span><br><b style="color:#ff3b32">${esc(c.price||'—')}</b></div></div>
- <div class="dyno"><h4>⚡ LISTA DE MODIFICAÇÕES</h4><div class="mods-grid">${(c.mods||'').split('·').filter(Boolean).map(m=>{const i=m.indexOf(':');return `<div style="background:#12161d;border:1px solid #232d39;border-radius:14px;padding:14px"><span style="color:#ff6b61;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase">${esc(m.slice(0,i).trim())}</span><br><b style="font-size:1.1rem">${esc(m.slice(i+1).trim())}</b></div>`}).join('')||'<p>Sem modificações cadastradas</p>'}</div></div>
+ <div class="dyno"><h4> LISTA DE MODIFICAÇÕES</h4><div class="mods-grid">${(c.mods||'').split('·').filter(Boolean).map(m=>{const i=m.indexOf(':');return `<div style="background:#12161d;border:1px solid #232d39;border-radius:14px;padding:14px"><span style="color:#ff6b61;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase">${esc(m.slice(0,i).trim())}</span><br><b style="font-size:1.1rem">${esc(m.slice(i+1).trim())}</b></div>`}).join('')||'<p>Sem modificações cadastradas</p>'}</div></div>
  <div class="dyno"><h4>QR CODE DESTE VEÍCULO</h4><img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(target)}" width="180" style="background:#fff;padding:8px;border-radius:14px">
- <p><button class="primary" onclick="downloadQr('${c.name.replace(/'/g,'')}')">⬇ Baixar cartão QR para imprimir</button>
+ <p><button class="primary" onclick="downloadQr('${c.name.replace(/'/g,'')}')"> Baixar cartão QR para imprimir</button>
  <button class="ghost" onclick="navigator.share?navigator.share({url:'${target}'}):navigator.clipboard.writeText('${target}')">Compartilhar</button></p></div>
  <div class="dyno"><h4>COMENTÁRIOS</h4><div id="vehicle-comments"><p style="color:#9aa3ae">Carregando…</p></div>
  <form onsubmit="event.preventDefault();commentVehicle('${c.name.replace(/'/g,'')}',this)"><input name="text" required placeholder="Escreva um comentário…" style="width:75%">
@@ -697,7 +697,7 @@ window.carSlide=(n,d)=>{const c=store.data('vehicles',[]).find(x=>x.name===n);if
 
 window.likeVehicle=async(n,btn)=>{const uid=localStorage.getItem('velora_sb_uid');if(!uid||!sbToken()){alert('Entre com sua conta na nuvem para curtir.');return}
  try{await sbFetch('/rest/v1/vehicle_likes',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({vehicle_name:n,owner_username:currentUser().username,user_id:uid,username:currentUser().username})});
- btn.innerHTML='❤️ <span>'+(parseInt(btn.textContent.replace(/\D/g,''))||0)+'</span>';loadVehicleCounts(n)}catch(e){alert('Curtidas ainda não ativadas no banco.')}};
+ btn.innerHTML='️ <span>'+(parseInt(btn.textContent.replace(/\D/g,''))||0)+'</span>';loadVehicleCounts(n)}catch(e){alert('Curtidas ainda não ativadas no banco.')}};
 window.commentVehicle=async(n,form)=>{const uid=localStorage.getItem('velora_sb_uid');if(!uid||!sbToken()){alert('Entre com sua conta na nuvem para comentar.');return}
  const text=new FormData(form).get('text');
  try{await sbFetch('/rest/v1/vehicle_comments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({vehicle_name:n,owner_username:currentUser().username,user_id:uid,username:currentUser().username,text})});
