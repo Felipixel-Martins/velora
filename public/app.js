@@ -817,3 +817,12 @@ const _showApp2=showApp;
 showApp=function(){_showApp2();syncLocalVehicles()};
 document.addEventListener('touchstart',e=>{if(e.target.id==='pub-img')window._touchX=e.touches[0].clientX},{passive:true});
 document.addEventListener('touchend',e=>{if(e.target.id==='pub-img'&&window._touchX!=null){const dx=e.changedTouches[0].clientX-window._touchX;if(Math.abs(dx)>40)pubSlide(dx<0?1:-1);window._touchX=null}},{passive:true});
+async function compressPhoto(src){return new Promise(res=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');const scale=Math.min(1,900/img.width);cv.width=img.width*scale;cv.height=img.height*scale;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.72))};img.onerror=()=>res(src);img.src=src})}
+async function syncLocalVehicles2(){const uid=localStorage.getItem('velora_sb_uid');if(!uid||!sbToken())return;
+ for(const c of store.data('vehicles',[])){
+  const raw=(c.photos&&c.photos.length?c.photos:[c.photo].filter(Boolean));
+  if(!raw.length)continue;
+  const photos=[];for(const p of raw)photos.push(p.startsWith('data:')?await compressPhoto(p):p);
+  try{await sbFetch('/rest/v1/vehicles?user_id=eq.'+uid+'&name=eq.'+encodeURIComponent(c.name),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({photo_url:JSON.stringify(photos),mods:c.mods||null,brand:c.brand,year:c.year})})}catch(e){}}}
+const _showApp3=showApp;
+showApp=function(){_showApp3();syncLocalVehicles2()};
