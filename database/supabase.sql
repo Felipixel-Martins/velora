@@ -62,3 +62,24 @@ create policy "veiculos publicos" on public.vehicles for select using (true);
 create policy "criar proprio veiculo" on public.vehicles for insert with check (auth.uid() = user_id);
 create policy "editar proprio veiculo" on public.vehicles for update using (auth.uid() = user_id);
 create policy "excluir proprio veiculo" on public.vehicles for delete using (auth.uid() = user_id);
+
+-- Curtidas e comentários dos veículos
+create table if not exists public.vehicle_likes(
+  vehicle_name text not null, owner_username text not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  username text, created_at timestamptz default now(),
+  primary key(vehicle_name,owner_username,user_id));
+alter table public.vehicle_likes enable row level security;
+create policy "curtidas publicas" on public.vehicle_likes for select using(true);
+create policy "curtir proprio" on public.vehicle_likes for insert with check(auth.uid()=user_id);
+create policy "descurtir proprio" on public.vehicle_likes for delete using(auth.uid()=user_id);
+
+create table if not exists public.vehicle_comments(
+  id uuid primary key default gen_random_uuid(),
+  vehicle_name text not null, owner_username text not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  username text, text text not null, created_at timestamptz default now());
+alter table public.vehicle_comments enable row level security;
+create policy "comentarios publicos" on public.vehicle_comments for select using(true);
+create policy "comentar proprio" on public.vehicle_comments for insert with check(auth.uid()=user_id);
+create policy "apagar comentario proprio" on public.vehicle_comments for delete using(auth.uid()=user_id);
