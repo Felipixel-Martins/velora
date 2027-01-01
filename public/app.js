@@ -362,7 +362,7 @@ ${pills(['Meus Carros','Estatísticas & Histórico','Galeria'])}<div style="disp
 </div>
 <script>
 window.startCam=async mode=>{try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:mode},audio:true});document.getElementById('ls-video').srcObject=st}catch(e){alert('Permita a câmera para transmitir')}};
-window.goLive=async()=>{try{
+window.goLive=async()=>{try{const pv=document.getElementById('ls-video');if(pv&&pv.srcObject){pv.srcObject.getTracks().forEach(t=>t.stop());pv.srcObject=null}
  if(!window.LivekitClient){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
  const roomName='velora-'+(document.getElementById('ls-city').value||'live').toLowerCase().replace(/[^a-z0-9]+/g,'-');
  const d=await (await fetch('/api/livekit-token?room='+encodeURIComponent(roomName)+'&identity='+encodeURIComponent(currentUser().username||'visitante'))).json();
