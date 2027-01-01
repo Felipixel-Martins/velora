@@ -703,7 +703,7 @@ window.carSlide=(n,d)=>{const c=store.data('vehicles',[]).find(x=>x.name===n);if
 
 window.likeVehicle=async(n,btn)=>{const uid=localStorage.getItem('velora_sb_uid');if(!uid||!sbToken()){alert('Entre com sua conta na nuvem para curtir.');return}
  try{await sbFetch('/rest/v1/vehicle_likes',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({vehicle_name:n,owner_username:currentUser().username,user_id:uid,username:currentUser().username})});
- btn.innerHTML='️ <span>'+(parseInt(btn.textContent.replace(/\D/g,''))||0)+'</span>';loadVehicleCounts(n)}catch(e){alert('Erro ao curtir: '+e.message)}};
+ btn.innerHTML='♥ <span>'+(parseInt(btn.textContent.replace(/\D/g,''))||0)+'</span>';loadVehicleCounts(n)}catch(e){alert('Erro ao curtir: '+e.message)}};
 window.commentVehicle=async(n,form)=>{const uid=localStorage.getItem('velora_sb_uid');if(!uid||!sbToken()){alert('Entre com sua conta na nuvem para comentar.');return}
  const text=new FormData(form).get('text');
  try{await sbFetch('/rest/v1/vehicle_comments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({vehicle_name:n,owner_username:currentUser().username,user_id:uid,username:currentUser().username,text})});
