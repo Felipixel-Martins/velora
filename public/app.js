@@ -559,7 +559,7 @@ $('#nav').innerHTML=['discover','garagem','explorar','eventos','lives','mapa','l
  <h2 style="font-size:42px;margin:10px 0">${title}</h2>
  <p style="color:#c9d1d9">${carro?'Ficha técnica, modificações, fotos e informações de venda deste veículo.':'Garagem, veículos, Momentos e comunidade deste usuário.'}</p>
  <div id="public-vehicle" style="color:#c9d1d9">Carregando ficha e fotos…</div><p style="color:#9aa3ae">Você está visualizando sem conta. Para curtir, comentar, seguir ou interagir, entre na VELORA.</p>
- <button onclick="location.href='/'" style="background:#e10600;color:#fff;border:0;border-radius:99px;padding:16px 30px;font-weight:800;cursor:pointer">Entrar ou criar conta</button>
+ <button onclick="location.href='/'" style="background:#e10600;color:#fff;border:0;border-radius:99px;padding:16px 30px;font-weight:800;cursor:pointer">Venha fazer parte da comunidade</button>
  </section></div></main>`})();
 
 showApp();
@@ -794,7 +794,11 @@ window.detailSlide=(n,d)=>{const c=store.data('vehicles',[]).find(x=>x.name===n)
  let v=null;try{const rows=await sbFetch('/rest/v1/vehicles?name=eq.'+encodeURIComponent(carro)+'&select=*');v=rows[0]}catch(e){}
  if(!v&&carro==='Civic VTi')v={name:CIVIC.name,brand:CIVIC.brand,year:CIVIC.year,mods:CIVIC.mods,username:'felipe.gios'};
  if(!v){el.innerHTML='<p>Veículo não encontrado na nuvem ainda.</p>';return}
- el.innerHTML=`${v.photo_url?`<img src="${v.photo_url}" style="width:100%;border-radius:18px">`:''}
+ el.innerHTML=`${v.photo_url?`<div style="position:relative"><img id="pub-img" src="${v.photo_url}" style="width:100%;border-radius:18px"><button onclick="pubSlide(-1)" style="position:absolute;left:12px;top:45%;background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:99px;padding:10px 16px;cursor:pointer">‹</button><button onclick="pubSlide(1)" style="position:absolute;right:12px;top:45%;background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:99px;padding:10px 16px;cursor:pointer">›</button></div>`:''}
  <p><b>${esc(v.brand||'')} ${esc(v.year||'')}</b> · dono @${esc(v.username||'')}</p>
  <div style="text-align:left">${(v.mods||'').split('·').filter(Boolean).map(m=>{const i=m.indexOf(':');return `<p><span style="color:#ff6b61;text-transform:uppercase;font-size:.75rem;letter-spacing:.1em">${esc(m.slice(0,i).trim())}</span><br><b>${esc(m.slice(i+1).trim())}</b></p>`}).join('')}</div>
  ${v.price?`<p>Preço: <b>${esc(v.price)}</b></p>`:''}`})();
+window.pubSlide=d=>{const img=document.getElementById('pub-img');if(!img)return;
+ const local=store.data('vehicles',[]).find(v=>v.photos&&v.photos.length>1);
+ const photos=local?local.photos:[img.src];
+ window._pub=(window._pub||0);window._pub=((window._pub+d)+photos.length)%photos.length;img.src=photos[window._pub]};
