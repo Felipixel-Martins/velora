@@ -222,8 +222,8 @@ function vehicleCard(c){const n=c.name.replace(/'/g,'');
  <div><span>KGFM</span><br><b>${(c.mods||'').match(/Torque: ([^·]+)/)?.[1]||'—'}</b></div>
  <div><span>MODS</span><br><b style="color:#ff3b32">${c.mods?c.mods.split('·').length:0}</b></div></div>
  <div style="display:flex;gap:22px;align-items:center;border-top:1px solid #232d39;padding-top:14px">
- <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();this.textContent='❤️ 1'">♡ 0</button>
- <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();openVehicle('${n}')">💬 0</button>
+ <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();likeVehicle('${n}',this)">♡ <span id="likes-${n}">0</span></button>
+ <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();openVehicle('${n}')">💬 <span id="comments-${n}">0</span></button>
  <button class="ghost" style="width:auto;border:0;background:none;margin-left:auto" onclick="event.stopPropagation();navigator.share?navigator.share({url:location.origin+'/?carro=${encodeURIComponent(c.name)}'}):navigator.clipboard.writeText(location.origin+'/?carro=${encodeURIComponent(c.name)}')">↗ Compartilhar</button>
  </div></div></article>`}
 window.vehicleMenu=n=>{const c=store.data('vehicles',[]).find(x=>x.name===n);if(!c)return;
@@ -236,7 +236,7 @@ window.vehicleMenu=n=>{const c=store.data('vehicles',[]).find(x=>x.name===n);if(
  <p><button class="ghost" style="width:100%" onclick="setQrTarget('${n}','perfil')">QR → Perfil</button></p>
  <p><button class="primary" onclick="downloadQr('${n}')">⬇ Baixar cartão QR</button></p>
  <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove()">Fechar</button></p></div>`;
- document.body.appendChild(el)};
+ document.body.appendChild(el);loadVehicleComments(name)};
 views.garagem.html=()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Minha Garagem</h2>
  <form class="card inline-form" id="car-form"><h3>Adicionar veículo</h3>
  <label>Nome do veículo<input name="name" required placeholder="Ex.: Meu projeto"></label>
@@ -686,9 +686,27 @@ window.openVehicle=name=>{const c=store.data('vehicles',[]).find(x=>x.name===nam
  <div class="dyno"><h4>QR CODE DESTE VEÍCULO</h4><img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(target)}" width="180" style="background:#fff;padding:8px;border-radius:14px">
  <p><button class="primary" onclick="downloadQr('${c.name.replace(/'/g,'')}')">⬇ Baixar cartão QR para imprimir</button>
  <button class="ghost" onclick="navigator.share?navigator.share({url:'${target}'}):navigator.clipboard.writeText('${target}')">Compartilhar</button></p></div>
- <div class="dyno"><h4>COMENTÁRIOS</h4><p style="color:#9aa3ae">Entre na VELORA para comentar neste projeto.</p></div></div>`;
+ <div class="dyno"><h4>COMENTÁRIOS</h4><div id="vehicle-comments"><p style="color:#9aa3ae">Carregando…</p></div>
+ <form onsubmit="event.preventDefault();commentVehicle('${c.name.replace(/'/g,'')}',this)"><input name="text" required placeholder="Escreva um comentário…" style="width:75%">
+ <button class="primary" style="width:auto;padding:12px 20px">Enviar</button></form></div></div>`;
  document.body.appendChild(el)};
 
 window.carSlide=(n,d)=>{const c=store.data('vehicles',[]).find(x=>x.name===n);if(!c||!c.photos)return;
  window._slide=window._slide||{};let i=((window._slide[n]||0)+d+c.photos.length)%c.photos.length;window._slide[n]=i;
  const img=document.getElementById('carimg-'+n);if(img)img.src=c.photos[i]};
+
+window.likeVehicle=async(n,btn)=>{const uid=localStorage.getItem('velora_sb_uid');if(!uid||!sbToken()){alert('Entre com sua conta na nuvem para curtir.');return}
+ try{await sbFetch('/rest/v1/vehicle_likes',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({vehicle_name:n,owner_username:currentUser().username,user_id:uid,username:currentUser().username})});
+ btn.innerHTML='❤️ <span>'+(parseInt(btn.textContent.replace(/\D/g,''))||0)+'</span>';loadVehicleCounts(n)}catch(e){alert('Curtidas ainda não ativadas no banco.')}};
+window.commentVehicle=async(n,form)=>{const uid=localStorage.getItem('velora_sb_uid');if(!uid||!sbToken()){alert('Entre com sua conta na nuvem para comentar.');return}
+ const text=new FormData(form).get('text');
+ try{await sbFetch('/rest/v1/vehicle_comments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({vehicle_name:n,owner_username:currentUser().username,user_id:uid,username:currentUser().username,text})});
+ form.reset();loadVehicleComments(n);loadVehicleCounts(n)}catch(e){alert('Comentários ainda não ativados no banco.')}};
+window.loadVehicleComments=async n=>{const el=document.getElementById('vehicle-comments');if(!el)return;
+ try{const rows=await sbFetch('/rest/v1/vehicle_comments?vehicle_name=eq.'+encodeURIComponent(n)+'&select=username,text,created_at&order=created_at.desc');
+ el.innerHTML=rows.length?rows.map(r=>`<p><b>@${esc(r.username||'')}</b> ${esc(r.text)}</p>`).join(''):'<p style="color:#9aa3ae">Nenhum comentário ainda. Seja o primeiro!</p>'}catch(e){el.innerHTML='<p style="color:#9aa3ae">Comentários ainda não ativados no banco.</p>'}};
+window.loadVehicleCounts=async n=>{try{
+ const likes=await sbFetch('/rest/v1/vehicle_likes?vehicle_name=eq.'+encodeURIComponent(n)+'&select=user_id');
+ const comments=await sbFetch('/rest/v1/vehicle_comments?vehicle_name=eq.'+encodeURIComponent(n)+'&select=id');
+ const a=document.getElementById('likes-'+n),b=document.getElementById('comments-'+n);
+ if(a)a.textContent=likes.length;if(b)b.textContent=comments.length}catch(e){}};
