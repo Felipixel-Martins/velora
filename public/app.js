@@ -336,12 +336,12 @@ ${pills(['Meus Carros','Estatísticas & Histórico','Galeria'])}<div style="disp
   <div class="grid" id="events-grid">${EVENTS.filter(e=>!/FL|TX|EUA/.test(e.place)).map(eventCard).join('')}</div><script>window._country='BR'</script>`},
  lives:{label:' Velora Live',html:()=>`<h2 class="section-title">Velora Live</h2>
   <p style="color:#9aa3ae">Lives de eventos do Brasil e dos EUA, transmissões da comunidade e seu estúdio</p>
-  ${pills(['Ao vivo agora','Lives de eventos','Transmitir'])}
+  <div class="pills"><button class="pill active" onclick="liveTab('agora',this)">Ao vivo agora</button><button class="pill" onclick="liveTab('eventos',this)">Lives de eventos</button><button class="pill" onclick="liveTab('transmitir',this)">Transmitir</button></div>
   <div class="notice"><div><h3>Grade automática diária — Brasil e EUA</h3>
   <p>Só entram transmissões oficiais verificáveis (YouTube/Twitch do evento); sem link oficial, a grade fica vazia — nada é inventado nem retransmitido sem permissão.</p></div></div>
-  <h3 class="live-section-title">● Ao vivo agora</h3><p class="live-section-sub">Transmissões automotivas acontecendo neste momento</p><div class="grid" id="yt-lives"><p style="color:#9aa3ae">Buscando lives ao vivo…</p></div><script>loadYtLives()</script>${pills(['Todos','Brasil','EUA'])}${pills(['Todas','Encontros','Corrida','Drift','Arrancada','Track Day','Exposição','Rally','Motoclubes'])}
+  <div id="live-agora"><h3 class="live-section-title">● Ao vivo agora</h3><p class="live-section-sub">Transmissões automotivas acontecendo neste momento</p><div class="grid" id="yt-lives"><p style="color:#9aa3ae">Buscando lives ao vivo…</p></div><script>loadYtLives()</script>${pills(['Todos','Brasil','EUA'])}${pills(['Todas','Encontros','Corrida','Drift','Arrancada','Track Day','Exposição','Rally','Motoclubes'])}
   
-<h3 class="live-section-title"> Seu estúdio</h3><p class="live-section-sub">Transmita direto da VELORA ou cole o link da sua live</p><div class="card" id="live-studio"><h3> Transmitir ao vivo na VELORA</h3>
+</div><div id="live-transmitir" hidden><h3 class="live-section-title"> Seu estúdio</h3><p class="live-section-sub">Transmita direto da VELORA ou cole o link da sua live</p><div class="card" id="live-studio"><h3> Transmitir ao vivo na VELORA</h3>
 <label>Título da live<input id="ls-title" placeholder="Ex.: Drift em Balneário Camboriú"></label>
 <div class="row"><label>Cidade<input id="ls-city" placeholder="Balneário Camboriú/SC"></label>
 <label>Local do evento<input id="ls-place" placeholder="Speedway Music Park"></label></div>
@@ -742,3 +742,8 @@ async function loadCloudVehicles(){try{const rows=await sbFetch('/rest/v1/vehicl
 }catch(e){}}
 const _showApp=showApp;
 showApp=function(){_showApp();loadCloudVehicles().then(()=>{if(window._view==='garagem'||window._view==='explorar')render(window._view)})};
+window.liveTab=(tab,btn)=>{btn.parentNode.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));btn.classList.add('active');
+ const agora=document.getElementById('live-agora'),trans=document.getElementById('live-transmitir');
+ if(agora)agora.hidden=tab==='transmitir';
+ if(trans)trans.hidden=tab!=='transmitir';
+ if(tab==='eventos'&&agora)agora.scrollIntoView({behavior:'smooth'})};
