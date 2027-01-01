@@ -119,7 +119,7 @@ function empty(t,p){return `<div class="card empty"><img src="brand/velora.svg" 
 window.render=function(name){$('#view').innerHTML=views[name].html();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
   const car=$('#car-form');if(car)car.onsubmit=e=>{e.preventDefault();const f=new FormData(car);const cars=store.data('vehicles',[]);
-    const file=f.get('photo');const save=async photo=>{const v={name:f.get('name'),brand:f.get('brand'),year:f.get('year'),photo};cars.push(v);store.save('vehicles',cars);try{const uid=localStorage.getItem('velora_sb_uid');if(uid&&sbToken())await sbFetch('/rest/v1/vehicles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:uid,username:currentUser().username,name:v.name,brand:v.brand,year:v.year,photo_url:photo&&photo.length<900000?photo:null})})}catch(e){}render('garagem')};
+    const file=f.get('photo');const save=async photo=>{const spec=[['Motor','motor'],['Potência','hp'],['Torque','torque'],['Câmbio','cambio'],['Rodas','rodas'],['Pneus','pneus'],['Suspensão','suspensao'],['Freios','freios'],['Volante','volante'],['Bancos e cintos','bancos'],['Escape','escape'],['Turbo/preparação','turbo'],['Outras modificações','mods']].filter(x=>f.get(x[1])).map(x=>x[0]+': '+f.get(x[1])).join(' · ');const v={name:f.get('name'),brand:f.get('brand'),year:f.get('year'),photo,mods:spec,price:f.get('price')};cars.push(v);store.save('vehicles',cars);try{const uid=localStorage.getItem('velora_sb_uid');if(uid&&sbToken())await sbFetch('/rest/v1/vehicles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:uid,username:currentUser().username,name:v.name,brand:v.brand,year:v.year,photo_url:photo&&photo.length<900000?photo:null,mods:v.mods||null,price:v.price||null})})}catch(e){}render('garagem')};
     if(file&&file.size){const r=new FileReader();r.onload=()=>save(r.result);r.readAsDataURL(file)}else save('')};
   const moment=$('#moment-form');if(moment)moment.onsubmit=e=>{e.preventDefault();const f=new FormData(moment);const m=store.data('momentos',[]);
     m.unshift({text:f.get('text'),username:currentUser().username});store.save('momentos',m);render('momentos')};
@@ -274,6 +274,15 @@ Object.assign(views,{
   <form class="card inline-form" id="car-form"><h3>Adicionar veículo</h3>
   <label>Nome do veículo<input name="name" required placeholder="Ex.: Meu projeto"></label>
   <div class="row"><label>Marca<input name="brand" placeholder="Marca"></label><label>Ano<input name="year" placeholder="2026"></label></div>
+  <h4>🏎️ Ficha técnica e modificações</h4>
+  <div class="row"><label>Motor<input name="motor" placeholder="Ex.: K20 turbo"></label><label>Potência (cv/hp)<input name="hp" placeholder="Ex.: 320 cv"></label></div>
+  <div class="row"><label>Torque<input name="torque" placeholder="Ex.: 38 kgfm"></label><label>Câmbio<input name="cambio" placeholder="Manual 6 marchas"></label></div>
+  <div class="row"><label>Rodas<input name="rodas" placeholder="Ex.: Volk TE37 18x9"></label><label>Pneus<input name="pneus" placeholder="Ex.: 245/40 R18 semi-slick"></label></div>
+  <div class="row"><label>Suspensão<input name="suspensao" placeholder="Coilover / a ar / fixa"></label><label>Freios<input name="freios" placeholder="Ex.: Brembo 4 pistões"></label></div>
+  <div class="row"><label>Volante<input name="volante" placeholder="Ex.: OMP / Momo"></label><label>Bancos e cintos<input name="bancos" placeholder="Concha + cinto 4 pontos"></label></div>
+  <div class="row"><label>Escape<input name="escape" placeholder="Inox 3 polegadas"></label><label>Turbo / preparação<input name="turbo" placeholder="Turbina, intercooler, mapa"></label></div>
+  <label>Outras modificações<textarea name="mods" placeholder="Som, aerodinâmica, interior, pintura, tudo do projeto..."></textarea></label>
+  <label>Preço de venda (se estiver à venda)<input name="price" placeholder="Ex.: R$ 85.000"></label>
   <label>Foto do veículo<input name="photo" type="file" accept="image/*"></label>
   <button class="primary">+ Adicionar veículo</button></form>
   ${cars.length?`<div class="grid">${cars.map(c=>vehicleCard(c)).join('')}</div>`
