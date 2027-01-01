@@ -376,3 +376,4 @@ body:has(#auth:not([hidden])) .app{display:none!important}
 .panel .tabs{order:99;margin-top:18px}
 .panel .hint{order:100}
 }
+.panel{background:rgba(28,34,44,.78)!important}
