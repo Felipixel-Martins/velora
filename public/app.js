@@ -76,7 +76,7 @@ $('#form-login').onsubmit=async e=>{e.preventDefault();const btn=e.target.queryS
     const local=store.users().find(x=>x.username===id);if(local)email=local.email;else throw new Error('Entre com seu e-mail nesta primeira vez neste aparelho.')}
    const d=await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:f.get('password')})});
    localStorage.setItem('velora_sb_token',d.access_token);localStorage.setItem('velora_sb_uid',d.user.id);
-   const prof=await sbFetch('/rest/v1/profiles?id=eq.'+d.user.id+'&select=*');
+   let prof=[];try{prof=await sbFetch('/rest/v1/profiles?id=eq.'+d.user.id+'&select=*')}catch(e){}
    const p=prof[0]||{username:email.split('@')[0],name:email.split('@')[0]};
    const user={name:p.name,username:p.username,email,city:p.city||'',state:p.state||''};
    const users=store.users().filter(x=>x.username!==user.username);users.push(user);store.saveUsers(users);
