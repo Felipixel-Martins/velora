@@ -289,7 +289,7 @@ function eventCard(e){return `<article class="card" style="padding:0;overflow:hi
  <button class="ghost" onclick="window.open('${waze(e.place)}','_blank')">Waze</button>${e.url?`<button class="primary" onclick="window.open('${e.url}','_blank')">🔴 Ver evento / Live</button>`:''}</div></article>`}
 Object.assign(views,{
  discover:{label:'◎ Discover',html:()=>{const cars=store.data('vehicles',[]);return `
-  <h3>◉ Momentos <small style="color:#8b949e">· 24h na estrada</small> <a href="#" onclick="render('momentos');return false" style="float:right;color:#ff6b61">Publicar momento</a></h3>
+  <h3>◉ Momentos <small style="color:#8b949e">· 24h na estrada</small> <a href="#" onclick="render('momentos');return false" style="float:right;background:#e10600;color:#fff;text-decoration:none;padding:10px 18px;border-radius:99px;font-size:.9rem;font-weight:800;box-shadow:0 10px 24px rgba(225,6,0,.35)">＋ Publicar momento</a></h3>
   ${momentStrip()}
   <section class="hero-card"><h2>Mais que máquinas.<br>Uma comunidade em movimento.</h2>
   <p>Sua garagem. Sua comunidade. Sua estrada. Eventos, veículos, clubes e transmissões ao vivo de quem vive o universo automotivo.</p>
