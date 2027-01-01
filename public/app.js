@@ -809,3 +809,10 @@ window.uploadVehiclePhotos=async files=>{const uid=localStorage.getItem('velora_
   if(r.ok)urls.push(SB.url+'/storage/v1/object/public/moments/'+path)}
  return urls};
 window.pubPhotos=v=>{try{const a=JSON.parse(v.photo_url);if(Array.isArray(a))return a}catch(e){}return v.photo_url?[v.photo_url]:[]};
+async function syncLocalVehicles(){const uid=localStorage.getItem('velora_sb_uid');if(!uid||!sbToken())return;
+ for(const c of store.data('vehicles',[])){
+  const photos=(c.photos&&c.photos.length?c.photos:[c.photo].filter(Boolean)).filter(p=>p&&p.length<900000);
+  if(!photos.length)continue;
+  try{await sbFetch('/rest/v1/vehicles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:uid,username:currentUser().username,name:c.name,brand:c.brand,year:c.year,photo_url:JSON.stringify(photos),mods:c.mods||null,price:c.price||null})})}catch(e){}}}
+const _showApp2=showApp;
+showApp=function(){_showApp2();syncLocalVehicles()};
