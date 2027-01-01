@@ -103,7 +103,7 @@ const views={
 <div class="spec-row"><div><span>CV</span><br><b style="color:#7CFC00">${(c.mods||'').match(/Potência: ([^·]+)/)?.[1]||'—'}</b></div>
 <div><span>KGFM</span><br><b>${(c.mods||'').match(/Torque: ([^·]+)/)?.[1]||'—'}</b></div>
 <div><span>MODIFICAÇÕES</span><br><b style="color:#ff3b32">${c.mods?c.mods.split('·').length:0}</b></div></div>
-${c.mods?`<p style="color:#c9d1d9">🔧 ${esc(c.mods)}</p>`:''}</article>`).join('')}</div>`
+${c.mods?`<div class="dyno"><h4>⚡ LISTA DE MODIFICAÇÕES</h4><div class="mods-grid">${c.mods.split('·').map(m=>`<div>● ${esc(m.trim())}</div>`).join('')}</div></div>`:''}</article>`).join('')}</div>`
    :empty('Sua garagem está vazia','Cadastre seu primeiro carro ou moto para começar seu banco de imagens e QR Code.')}</div>`}},
  lives:{label:'Velora Live',html:()=>`<h2 class="section-title">Lives de eventos</h2>
    <div class="tabs"><button class="active">Brasil</button><button>EUA</button></div>
@@ -211,7 +211,7 @@ Object.assign(views,{
 });
 function vehicleCard(c){const target=c.qrTarget==='perfil'?location.origin+'/?perfil='+encodeURIComponent((store.data('user',{})||{}).username||''):location.origin+'/?carro='+encodeURIComponent(c.name);const qr='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(target);
  return `<article class="card"><h3>${esc(c.name)}</h3><p>${esc(c.brand)} ${esc(c.year)}</p>
- ${c.photo?`<img src="${c.photo}" alt="${esc(c.name)}" style="width:100%;border-radius:12px">`:''}
+ ${c.photo?`<div style="position:relative"><img class="vehicle-photo" src="${c.photo}" alt="${esc(c.name)}"><span class="stage-badge">VELORA</span></div>`:''}
  <p><img src="${qr}" alt="QR Code do veículo" width="120" height="120" style="background:#fff;padding:6px;border-radius:10px"></p>
  <p class="hint">QR Code aponta para: <b>${c.qrTarget==='perfil'?'meu perfil':'este veículo'}</b></p><button class="ghost" onclick="editVehicle('${c.name.replace(/'/g,'')}')">✏️ Editar</button><button class="ghost" onclick="deleteVehicle('${c.name.replace(/'/g,'')}')">🗑️ Excluir</button><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','carro')">QR → Veículo</button><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','perfil')">QR → Perfil</button><button class="primary" onclick="downloadQr('${c.name.replace(/'/g,'')}')">⬇ Baixar cartão QR para imprimir</button></article>`}
 views.garagem.html=()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Minha Garagem</h2>
