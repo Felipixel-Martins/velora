@@ -321,7 +321,7 @@ ${pills(['Meus Carros','Estatísticas & Histórico','Galeria'])}<div style="disp
   ${cars.length?`<div class="grid">${cars.map(c=>vehicleCard(c)).join('')}</div>`
   :empty('Sua garagem está vazia','Cadastre seu carro, moto, clássico ou projeto: ficha técnica completa, galeria, QR Code para adesivo e opção de colocar à venda.')}
   <h3>◎ Explorar veículos da comunidade</h3>${empty('Nenhum outro veículo por aqui ainda','Quando outros membros cadastrarem carros e motos, as garagens públicas aparecem nesta seção.')}`}},
- explorar:{label:' Explorar',html:()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Explorar Veículos</h2>
+ explorar:{label:' Explorar',html:()=>{const cars=window._allVehicles&&window._allVehicles.length?window._allVehicles:store.data('vehicles',[]);return `<h2 class="section-title">Explorar Veículos</h2>
   <p style="color:#9aa3ae">Garagens públicas da comunidade VELORA</p>${pills(['Todos','Carro','Moto','Caminhão','Off-road','Clássico','Projeto','À venda','Favoritos'])}
   ${cars.length?`<div class="grid">${cars.map(c=>vehicleCard(c)).join('')}</div>`
   :empty('Nenhum veículo cadastrado ainda','A plataforma está limpa e pronta para uso real: cadastre o primeiro veículo da VELORA.')}`}},
