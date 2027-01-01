@@ -815,3 +815,5 @@ async function syncLocalVehicles(){const uid=localStorage.getItem('velora_sb_uid
   try{await sbFetch('/rest/v1/vehicles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:uid,username:currentUser().username,name:c.name,brand:c.brand,year:c.year,photo_url:JSON.stringify(photos),mods:c.mods||null,price:c.price||null})})}catch(e){}}}
 const _showApp2=showApp;
 showApp=function(){_showApp2();syncLocalVehicles()};
+document.addEventListener('touchstart',e=>{if(e.target.id==='pub-img')window._touchX=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(e.target.id==='pub-img'&&window._touchX!=null){const dx=e.changedTouches[0].clientX-window._touchX;if(Math.abs(dx)>40)pubSlide(dx<0?1:-1);window._touchX=null}},{passive:true});
