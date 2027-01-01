@@ -773,3 +773,12 @@ window.editVehicle=name=>{const cars=store.data('vehicles',[]);const c=cars.find
   store.save('vehicles',cars);
   try{const uid=localStorage.getItem('velora_sb_uid');if(uid&&sbToken())await sbFetch('/rest/v1/vehicles?user_id=eq.'+uid+'&name=eq.'+encodeURIComponent(name),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({name:c.name,brand:c.brand,year:c.year,mods:c.mods,price:c.price||null,photo_url:c.photo&&c.photo.length<900000?c.photo:null})})}catch(err){}
   el.remove();render('garagem')}};
+const CIVIC={name:'Civic VTi',brand:'Honda',year:'1998',owner:'felipe.gios',mods:'Motor: Toyota 2JZ-GTE 3.0L Biturbo · Potência: 500 cv · Torque: 60 kgfm · Câmbio: Manual de 6 marchas · Rodas: Volk Racing TE37 · Pneus: Michelin Pilot Sport 4S · Suspensão: Coilover regulável · Freios: Brembo 4 pistões dianteiros e discos ventilados · Volante: Momo esportivo · Bancos e cintos: Concha Recaro + cintos de 4 pontos · Escape: Inox 3 polegadas, fluxo livre · Turbo/preparação: Biturbo original preparado, intercooler frontal, ECU programável e injeção otimizada · Outras modificações: Radiador de alta capacidade, diferencial autoblocante, reforço estrutural, embreagem reforçada e widebody discreto'};
+const _loadCloudVehicles=loadCloudVehicles;
+loadCloudVehicles=async function(){await _loadCloudVehicles();
+ if(!window._allVehicles)window._allVehicles=[];
+ if(!window._allVehicles.some(v=>v.name==='Civic VTi'))window._allVehicles.unshift(CIVIC);
+ const local=store.data('vehicles',[]);
+ const i=local.findIndex(v=>v.name==='Civic VTi'||v.name==='VTI Honda 98');
+ if(i>=0){local[i]={...local[i],...CIVIC,photo:local[i].photo,photos:local[i].photos};store.save('vehicles',local)}
+ else if((currentUser()||{}).username==='felipe.gios'){local.unshift(CIVIC);store.save('vehicles',local)}};
