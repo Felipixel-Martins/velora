@@ -210,7 +210,7 @@ Object.assign(views,{
   <article class="card"><h3>Integrações</h3><p>Google, Supabase, LiveKit e push estão documentados no README do repositório, aguardando credenciais.</p></article></div>`}
 });
 function vehicleCard(c){const target=c.qrTarget==='perfil'?location.origin+'/?perfil='+encodeURIComponent((store.data('user',{})||{}).username||''):location.origin+'/?carro='+encodeURIComponent(c.name);const qr='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(target);
- return `<article class="card"><h3>${esc(c.name)}</h3><p>${esc(c.brand)} ${esc(c.year)}</p>
+ return `<article class="card" onclick="openVehicle('${c.name.replace(/'/g,'')}')" style="cursor:pointer"><h3>${esc(c.name)}</h3><p>${esc(c.brand)} ${esc(c.year)}</p>
  ${c.photo?`<div style="position:relative"><img class="vehicle-photo" src="${c.photo}" alt="${esc(c.name)}"><span class="stage-badge">VELORA</span></div>`:''}
  <p><img src="${qr}" alt="QR Code do veículo" width="120" height="120" style="background:#fff;padding:6px;border-radius:10px"></p>
  <p class="hint">QR Code aponta para: <b>${c.qrTarget==='perfil'?'meu perfil':'este veículo'}</b></p><button class="ghost" onclick="editVehicle('${c.name.replace(/'/g,'')}')">✏️ Editar</button><button class="ghost" onclick="deleteVehicle('${c.name.replace(/'/g,'')}')">🗑️ Excluir</button><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','carro')">QR → Veículo</button><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','perfil')">QR → Perfil</button><button class="primary" onclick="downloadQr('${c.name.replace(/'/g,'')}')">⬇ Baixar cartão QR para imprimir</button></article>`}
@@ -274,12 +274,12 @@ Object.assign(views,{
   <button class="pill" onclick="render('lives')">Velora Live</button><button class="pill" onclick="render('eventos')">Ver eventos</button></div>
   <p><b style="color:#ff3b32">3</b> eventos no calendário &nbsp; <b style="color:#ff3b32">0</b> lives agora &nbsp; <b style="color:#ff3b32">${cars.length}</b> veículos na plataforma &nbsp; <b style="color:#ff3b32">0</b> clubes</p></section>`}},
  garagem:{label:'🚗 Garagem',html:()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Minha Garagem</h2>
-  <div class="garage-profile"><div><h3 style="font-size:2rem;margin:0">${esc(currentUser().name||currentUser().username||'Piloto VELORA')}</h3>
-<p style="color:#9aa3ae">@${esc(currentUser().username||'')} · ${esc(currentUser().city||'')} ${esc(currentUser().state||'')}</p>
+  <div class="garage-profile"><div style="display:flex;gap:22px"><div style="width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#e10600,#111);display:grid;place-items:center;font-size:3rem;font-weight:900;flex:none">${esc((currentUser().name||currentUser().username||'V')[0].toUpperCase())}</div><div><h3 style="font-size:2rem;margin:0">${esc(currentUser().name||currentUser().username||'Piloto VELORA')}</h3>
+<p style="color:#9aa3ae">@${esc(currentUser().username||'')} · ${esc(currentUser().city||'')} ${esc(currentUser().state||'')}</p><p>${esc(currentUser().bio||'Construindo projetos e vivendo o universo automotivo na VELORA.')}</p>
 <div class="garage-stats"><div><b>${cars.length}</b><span>VEÍCULOS</span></div><div><b>0</b><span>EVENTOS</span></div><div><b>0</b><span>KM PERCORRIDOS</span></div></div></div>
 <div style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(location.origin+'/?perfil='+(currentUser().username||''))}" width="150" style="background:#fff;padding:8px;border-radius:14px">
-<p><button class="ghost" onclick="window.open('${location.origin}/?perfil=${currentUser().username||''}','_blank')">Compartilhar perfil</button></p></div></div>
-${pills(['Meus Carros','Estatísticas & Histórico','Galeria'])}<h3 style="font-size:1.6rem">COLEÇÃO DA GARAGEM</h3>
+<p><button class="ghost" onclick="window.open('${location.origin}/?perfil=${currentUser().username||''}','_blank')">Compartilhar perfil</button></p><p><a class="ghost" download="velora-qr-perfil.png" href="https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=${encodeURIComponent(location.origin+'/?perfil='+(currentUser().username||''))}">⬇ Baixar QR</a></p></div></div>
+${pills(['Meus Carros','Estatísticas & Histórico','Galeria'])}<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:1.6rem">COLEÇÃO DA GARAGEM</h3><button class="primary" onclick="document.getElementById('car-form').scrollIntoView({behavior:'smooth'})">+ Adicionar Carro</button></div>
   <form class="card inline-form" id="car-form"><h3>Adicionar veículo</h3>
   <label>Nome do veículo<input name="name" required placeholder="Ex.: Meu projeto"></label>
   <div class="row"><label>Marca<input name="brand" placeholder="Marca"></label><label>Ano<input name="year" placeholder="2026"></label></div>
@@ -648,3 +648,20 @@ window.endLive=()=>{if(window._lkRoom){window._lkRoom.disconnect();window._lkRoo
  const v=document.getElementById('ls-video');if(v&&v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());
  document.getElementById('ls-chat').innerHTML+='<p>⏹ Live encerrada. Obrigado por assistir na VELORA!</p>'};
 setInterval(()=>{const el=document.getElementById('ls-viewers');if(el&&window._lkRoom)el.textContent='👁 '+(window._lkRoom.remoteParticipants.size+1)+' na sala'},2000);
+
+window.openVehicle=name=>{const c=store.data('vehicles',[]).find(x=>x.name===name);if(!c)return;
+ const target=location.origin+'/?carro='+encodeURIComponent(c.name);
+ const el=document.createElement('div');el.id='vehicle-detail';
+ el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:999;overflow:auto;padding:28px';
+ el.innerHTML=`<button class="ghost" onclick="document.getElementById('vehicle-detail').remove()">← Voltar</button>
+ <div style="max-width:980px;margin:20px auto">${c.photo?`<img src="${c.photo}" style="width:100%;border-radius:24px">`:''}
+ <h2 style="font-size:2.6rem;text-transform:uppercase">${esc(c.name)}</h2><p>Dono: Você · ${esc(c.brand||'')} ${esc(c.year||'')}</p>
+ <div class="spec-row"><div><span>CV</span><br><b style="color:#7CFC00">${(c.mods||'').match(/Potência: ([^·]+)/)?.[1]||'—'}</b></div>
+ <div><span>KGFM</span><br><b>${(c.mods||'').match(/Torque: ([^·]+)/)?.[1]||'—'}</b></div>
+ <div><span>PREÇO</span><br><b style="color:#ff3b32">${esc(c.price||'—')}</b></div></div>
+ <div class="dyno"><h4>⚡ LISTA DE MODIFICAÇÕES</h4><div class="mods-grid">${(c.mods||'Sem modificações cadastradas').split('·').map(m=>`<div>● ${esc(m.trim())}</div>`).join('')}</div></div>
+ <div class="dyno"><h4>QR CODE DESTE VEÍCULO</h4><img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(target)}" width="180" style="background:#fff;padding:8px;border-radius:14px">
+ <p><button class="primary" onclick="downloadQr('${c.name.replace(/'/g,'')}')">⬇ Baixar cartão QR para imprimir</button>
+ <button class="ghost" onclick="navigator.share?navigator.share({url:'${target}'}):navigator.clipboard.writeText('${target}')">Compartilhar</button></p></div>
+ <div class="dyno"><h4>COMENTÁRIOS</h4><p style="color:#9aa3ae">Entre na VELORA para comentar neste projeto.</p></div></div>`;
+ document.body.appendChild(el)};
