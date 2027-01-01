@@ -68,6 +68,7 @@ $('#form-register').onsubmit=async e=>{e.preventDefault();const f=new FormData(e
    const users=store.users().filter(x=>x.username!==user.username);users.push(user);store.saveUsers(users);
    localStorage.setItem('velora_session',user.username);showApp()}
   catch(err){$('#register-error').textContent=err.message}};
+document.querySelector('#form-login .primary').addEventListener('click',e=>{e.preventDefault();$('#form-login').requestSubmit()});
 $('#form-login').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const id=f.get('identifier').trim().toLowerCase();
   try{let email=id;
    if(!id.includes('@')){const rows=await sbFetch('/rest/v1/profiles?username=eq.'+encodeURIComponent(id)+'&select=*');
