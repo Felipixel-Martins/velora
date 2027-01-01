@@ -703,11 +703,11 @@ window.carSlide=(n,d)=>{const c=store.data('vehicles',[]).find(x=>x.name===n);if
 
 window.likeVehicle=async(n,btn)=>{const uid=localStorage.getItem('velora_sb_uid');if(!uid||!sbToken()){alert('Entre com sua conta na nuvem para curtir.');return}
  try{await sbFetch('/rest/v1/vehicle_likes',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({vehicle_name:n,owner_username:currentUser().username,user_id:uid,username:currentUser().username})});
- btn.innerHTML='️ <span>'+(parseInt(btn.textContent.replace(/\D/g,''))||0)+'</span>';loadVehicleCounts(n)}catch(e){alert('Curtidas ainda não ativadas no banco.')}};
+ btn.innerHTML='️ <span>'+(parseInt(btn.textContent.replace(/\D/g,''))||0)+'</span>';loadVehicleCounts(n)}catch(e){alert('Erro ao curtir: '+e.message)}};
 window.commentVehicle=async(n,form)=>{const uid=localStorage.getItem('velora_sb_uid');if(!uid||!sbToken()){alert('Entre com sua conta na nuvem para comentar.');return}
  const text=new FormData(form).get('text');
  try{await sbFetch('/rest/v1/vehicle_comments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({vehicle_name:n,owner_username:currentUser().username,user_id:uid,username:currentUser().username,text})});
- form.reset();loadVehicleComments(n);loadVehicleCounts(n)}catch(e){alert('Comentários ainda não ativados no banco.')}};
+ form.reset();loadVehicleComments(n);loadVehicleCounts(n)}catch(e){alert('Erro ao comentar: '+e.message)}};
 window.loadVehicleComments=async n=>{const el=document.getElementById('vehicle-comments');if(!el)return;
  try{const rows=await sbFetch('/rest/v1/vehicle_comments?vehicle_name=eq.'+encodeURIComponent(n)+'&select=username,text,created_at&order=created_at.desc');
  el.innerHTML=rows.length?rows.map(r=>`<p><b>@${esc(r.username||'')}</b> ${esc(r.text)}</p>`).join(''):'<p style="color:#9aa3ae">Nenhum comentário ainda. Seja o primeiro!</p>'}catch(e){el.innerHTML='<p style="color:#9aa3ae">Comentários ainda não ativados no banco.</p>'}};
