@@ -218,7 +218,7 @@ function vehicleCard(c){const n=c.name.replace(/'/g,'');
  <button class="ghost" style="position:absolute;right:10px;top:45%;width:auto;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.65)" onclick="event.stopPropagation();carSlide('${n}',1)">›</button>
  <span style="position:absolute;bottom:10px;right:12px;background:rgba(0,0,0,.65);padding:3px 10px;border-radius:99px;font-size:.8rem"> ${c.photos.length}</span>`:''}
  <button class="ghost" style="position:absolute;top:12px;left:12px;width:auto;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.65)" onclick="event.stopPropagation();vehicleMenu('${n}')">•••</button></div>`:''}
- <div style="padding:20px"><h3>${esc(c.name)}</h3><p style="color:#9aa3ae">Dono: Você · ${esc(c.brand||'')} ${esc(c.year||'')}</p>
+ <div style="padding:20px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${esc(c.name)}</h3><button class="ghost" style="width:auto;padding:6px 14px;border-radius:99px" onclick="event.stopPropagation();vehicleMenu('${n}')">•••</button></div><p style="color:#9aa3ae">Dono: Você · ${esc(c.brand||'')} ${esc(c.year||'')}</p>
  <div class="spec-row"><div><span>CV</span><br><b style="color:#7CFC00">${(c.mods||'').match(/Potência: ([^·]+)/)?.[1]||'—'}</b></div>
  <div><span>KGFM</span><br><b>${(c.mods||'').match(/Torque: ([^·]+)/)?.[1]||'—'}</b></div>
  <div><span>MODS</span><br><b style="color:#ff3b32">${c.mods?c.mods.split('·').length:0}</b></div></div>
@@ -231,7 +231,7 @@ window.vehicleMenu=n=>{const c=store.data('vehicles',[]).find(x=>x.name===n);if(
  const el=document.createElement('div');el.id='vehicle-menu';
  el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:grid;place-items:center;padding:20px';
  el.innerHTML=`<div class="card" style="max-width:360px;width:100%"><h3>${esc(c.name)}</h3>
- <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove();editVehicle('${n}')">Editar Editar</button></p>
+ <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove();editVehicle('${n}')">Editar</button></p>
  <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove();deleteVehicle('${n}')">Excluir</button></p>
  <p><button class="ghost" style="width:100%" onclick="setQrTarget('${n}','carro')">QR → Veículo</button></p>
  <p><button class="ghost" style="width:100%" onclick="setQrTarget('${n}','perfil')">QR → Perfil</button></p>
