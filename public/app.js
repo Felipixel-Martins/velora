@@ -10,7 +10,7 @@ const store={
 
 const SB={url:'https://xtxyktsagekwsffzfaef.supabase.co',key:'sb_publishable_3gijS_PsbNFe2Q7iU2_UWQ_lxIERks8'};
 const sbToken=()=>localStorage.getItem('velora_sb_token');
-async function sbFetch(path,opts={}){const r=await fetch(SB.url+path,{...opts,headers:{apikey:SB.key,Authorization:'Bearer '+(sbToken()||SB.key),'Content-Type':'application/json',...(opts.headers||{})}});
+async function sbFetch(path,opts={}){const ctl=new AbortController();setTimeout(()=>ctl.abort(),12000);const r=await fetch(SB.url+path,{signal:ctl.signal,{...opts,headers:{apikey:SB.key,Authorization:'Bearer '+(sbToken()||SB.key),'Content-Type':'application/json',...(opts.headers||{})}});
  const t=await r.text();let d=null;try{d=JSON.parse(t)}catch(e){} if(!r.ok)throw new Error((d&&(d.msg||d.message||d.error_description))||'Erro de conexão com o Supabase');return d}
 let cloudMoments=[];
 async function loadCloudMoments(){try{const rows=await sbFetch('/rest/v1/moments?select=*&order=created_at.desc');
