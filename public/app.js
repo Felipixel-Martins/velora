@@ -774,7 +774,7 @@ window.editVehicle=name=>{const cars=store.data('vehicles',[]);const c=cars.find
   const files=f.getAll('photo').filter(x=>x&&x.size);
   if(files.length){c.photos=await Promise.all(files.map(file=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(file)})));c.photo=c.photos[0]}
   store.save('vehicles',cars);
-  try{const uid=localStorage.getItem('velora_sb_uid');if(uid&&sbToken())await sbFetch('/rest/v1/vehicles?user_id=eq.'+uid+'&name=eq.'+encodeURIComponent(name),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({name:c.name,brand:c.brand,year:c.year,mods:c.mods,price:c.price||null,photo_url:c.photo&&c.photo.length<900000?c.photo:null})})}catch(err){}
+  try{const uid=localStorage.getItem('velora_sb_uid');if(uid&&sbToken())await sbFetch('/rest/v1/vehicles?user_id=eq.'+uid+'&name=eq.'+encodeURIComponent(name),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({name:c.name,brand:c.brand,year:c.year,mods:c.mods,price:c.price||null,photo_url:JSON.stringify(c.photos&&c.photos.length?c.photos:[c.photo].filter(Boolean))})})}catch(err){}
   el.remove();render('garagem')}};
 const CIVIC={name:'Civic VTi',brand:'Honda',year:'1998',owner:'felipe.gios',mods:'Motor: Toyota 2JZ-GTE 3.0L Biturbo · Potência: 500 cv · Torque: 60 kgfm · Câmbio: Manual de 6 marchas · Rodas: Volk Racing TE37 · Pneus: Michelin Pilot Sport 4S · Suspensão: Coilover regulável · Freios: Brembo 4 pistões dianteiros e discos ventilados · Volante: Momo esportivo · Bancos e cintos: Concha Recaro + cintos de 4 pontos · Escape: Inox 3 polegadas, fluxo livre · Turbo/preparação: Biturbo original preparado, intercooler frontal, ECU programável e injeção otimizada · Outras modificações: Radiador de alta capacidade, diferencial autoblocante, reforço estrutural, embreagem reforçada e widebody discreto'};
 const _loadCloudVehicles=loadCloudVehicles;
@@ -802,3 +802,10 @@ window.pubSlide=d=>{const img=document.getElementById('pub-img');if(!img)return;
  const local=store.data('vehicles',[]).find(v=>v.photos&&v.photos.length>1);
  const photos=local?local.photos:[img.src];
  window._pub=(window._pub||0);window._pub=((window._pub+d)+photos.length)%photos.length;img.src=photos[window._pub]};
+window.uploadVehiclePhotos=async files=>{const uid=localStorage.getItem('velora_sb_uid');if(!uid||!sbToken())return[];
+ const urls=[];for(const file of files){const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+  const path=uid+'/vehicle-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+  const r=await fetch(SB.url+'/storage/v1/object/moments/'+path,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+sbToken(),'Content-Type':file.type||'image/jpeg'},body:file});
+  if(r.ok)urls.push(SB.url+'/storage/v1/object/public/moments/'+path)}
+ return urls};
+window.pubPhotos=v=>{try{const a=JSON.parse(v.photo_url);if(Array.isArray(a))return a}catch(e){}return v.photo_url?[v.photo_url]:[]};
