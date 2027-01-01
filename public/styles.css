@@ -379,3 +379,6 @@ body:has(#auth:not([hidden])) .app{display:none!important}
 .panel{background:rgba(28,34,44,.78)!important}
 .error{color:#ff6b61;font-weight:700;min-height:20px}
 .panel form .primary{position:relative;z-index:2}
+.panel,.panel form,.panel button,.panel input{pointer-events:auto!important}
+.hero{pointer-events:none}
+.panel{position:relative;z-index:5}
