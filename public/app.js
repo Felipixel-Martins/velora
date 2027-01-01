@@ -713,3 +713,21 @@ window.loadVehicleCounts=async n=>{try{
  const comments=await sbFetch('/rest/v1/vehicle_comments?vehicle_name=eq.'+encodeURIComponent(n)+'&select=id');
  const a=document.getElementById('likes-'+n),b=document.getElementById('comments-'+n);
  if(a)a.textContent=likes.length;if(b)b.textContent=comments.length}catch(e){}};
+window.startCam=async mode=>{try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:mode},audio:true});document.getElementById('ls-video').srcObject=st}catch(e){alert('Permita a câmera para transmitir')}};
+window.goLive=async()=>{try{
+ if(!window.LivekitClient){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+ const roomName='velora-'+(document.getElementById('ls-city').value||'live').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+ const d=await (await fetch('/api/livekit-token?room='+encodeURIComponent(roomName)+'&identity='+encodeURIComponent(currentUser().username||'visitante'))).json();
+ const room=new LivekitClient.Room();window._lkRoom=room;
+ room.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{if(track.kind==='video')track.attach(document.getElementById('ls-video'))});
+ room.on(LivekitClient.RoomEvent.DataReceived,data=>{document.getElementById('ls-chat').innerHTML+='<p>'+new TextDecoder().decode(data)+'</p>'});
+ await room.connect(d.url,d.token);
+ await room.localParticipant.enableCameraAndMicrophone();
+ const pub=[...room.localParticipant.videoTrackPublications.values()][0];
+ if(pub&&pub.track)pub.track.attach(document.getElementById('ls-video'));
+ document.getElementById('ls-chat').innerHTML+='<p>● Você está ao vivo na VELORA</p>';
+}catch(e){alert('Não foi possível entrar ao vivo: '+e.message)}};
+window.toggleMic=()=>{if(window._lkRoom)window._lkRoom.localParticipant.setMicrophoneEnabled(!window._lkRoom.localParticipant.isMicrophoneEnabled)};
+window.toggleCam=()=>{if(window._lkRoom)window._lkRoom.localParticipant.setCameraEnabled(!window._lkRoom.localParticipant.isCameraEnabled)};
+window.endLive=()=>{if(window._lkRoom)window._lkRoom.disconnect();const v=document.getElementById('ls-video');if(v&&v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());alert('Live encerrada')};
+window.sendChat=()=>{const i=document.getElementById('ls-msg');if(!i.value)return;const msg='<b>'+(currentUser().username||'Você')+':</b> '+i.value;document.getElementById('ls-chat').innerHTML+='<p>'+msg+'</p>';if(window._lkRoom)window._lkRoom.localParticipant.publishData(new TextEncoder().encode(msg),{reliable:true});i.value=''};
