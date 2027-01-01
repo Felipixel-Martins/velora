@@ -751,3 +751,25 @@ window.filterEvents=(cat,btn)=>{btn.parentNode.querySelectorAll('.pill').forEach
  const grid=document.getElementById('events-grid');if(!grid)return;
  const list=EVENTS.filter(e=>(window._country==='US'?/FL|TX|EUA/.test(e.place):!/FL|TX|EUA/.test(e.place))&&(cat==='Todos'||e.cat===cat));
  grid.innerHTML=list.length?list.map(eventCard).join(''):'<p style="color:#9aa3ae">Nenhum evento nesta categoria no momento.</p>'};
+window.editVehicle=name=>{const cars=store.data('vehicles',[]);const c=cars.find(x=>x.name===name);if(!c)return;
+ const get=k=>{const m=(c.mods||'').match(new RegExp(k+': ([^·]+)'));return m?m[1].trim():''};
+ const fields=[['Motor','motor'],['Potência','hp'],['Torque','torque'],['Câmbio','cambio'],['Rodas','rodas'],['Pneus','pneus'],['Suspensão','suspensao'],['Freios','freios'],['Volante','volante'],['Bancos e cintos','bancos'],['Escape','escape'],['Turbo/preparação','turbo'],['Outras modificações','mods']];
+ const el=document.createElement('div');el.id='edit-vehicle';
+ el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1100;overflow:auto;padding:20px';
+ el.innerHTML=`<form class="card" id="edit-vehicle-form" style="max-width:640px;margin:auto"><h3>Editar veículo</h3>
+ <label>Nome<input name="name" value="${esc(c.name)}" required></label>
+ <div class="row"><label>Marca<input name="brand" value="${esc(c.brand||'')}"></label><label>Ano<input name="year" value="${esc(c.year||'')}"></label></div>
+ ${fields.map(f=>`<label>${f[0]}<input name="${f[1]}" value="${esc(get(f[0]))}"></label>`).join('')}
+ <label>Preço de venda<input name="price" value="${esc(c.price||'')}"></label>
+ <label>Fotos do veículo (pode escolher várias)<input name="photo" type="file" accept="image/*" multiple></label>
+ <button class="primary">Salvar alterações</button>
+ <button class="ghost" type="button" onclick="document.getElementById('edit-vehicle').remove()">Cancelar</button></form>`;
+ document.body.appendChild(el);
+ document.getElementById('edit-vehicle-form').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+  c.name=f.get('name');c.brand=f.get('brand');c.year=f.get('year');c.price=f.get('price');
+  c.mods=fields.filter(x=>f.get(x[1])).map(x=>x[0]+': '+f.get(x[1])).join(' · ');
+  const files=f.getAll('photo').filter(x=>x&&x.size);
+  if(files.length){c.photos=await Promise.all(files.map(file=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(file)})));c.photo=c.photos[0]}
+  store.save('vehicles',cars);
+  try{const uid=localStorage.getItem('velora_sb_uid');if(uid&&sbToken())await sbFetch('/rest/v1/vehicles?user_id=eq.'+uid+'&name=eq.'+encodeURIComponent(name),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({name:c.name,brand:c.brand,year:c.year,mods:c.mods,price:c.price||null,photo_url:c.photo&&c.photo.length<900000?c.photo:null})})}catch(err){}
+  el.remove();render('garagem')}};
