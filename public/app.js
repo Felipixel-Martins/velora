@@ -179,10 +179,10 @@ window.render=function(name){$('#view').innerHTML=views[name].html();
     l.unshift({title:f.get('title'),url:f.get('url')});store.save('lives',l);render('lives')};
   const ev=$('#event-form');if(ev)ev.onsubmit=e=>{e.preventDefault();const f=new FormData(ev);const l=store.data('myevents',[]);
     l.unshift({name:f.get('name'),city:f.get('city'),state:f.get('state'),date:f.get('date')});store.save('myevents',l);render('organizador')};
-  const prof=$('#edit-profile');if(prof)prof.onsubmit=e=>{e.preventDefault();const f=new FormData(prof);const users=store.users();
+  const prof=$('#edit-profile');if(prof)prof.onsubmit=async e=>{e.preventDefault();const f=new FormData(prof);const users=store.users();
     const i=users.findIndex(x=>x.username===store.session());
     Object.assign(users[i],{name:f.get('name'),city:f.get('city'),state:f.get('state').toUpperCase(),bio:f.get('bio'),sponsors:f.get('sponsors'),interests:f.get('interests')});
-    store.saveUsers(users);syncUser();render('perfil')};
+    store.saveUsers(users);try{const uid=localStorage.getItem('velora_sb_uid');if(uid&&sbToken())await sbFetch('/rest/v1/profiles?id=eq.'+uid,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({name:f.get('name'),city:f.get('city'),state:f.get('state').toUpperCase()})})}catch(err){}syncUser();render('perfil')};
   const post=$('#post-form');if(post)post.onsubmit=e=>{e.preventDefault();const f=new FormData(post);const posts=store.data('posts',[]);
     posts.unshift({text:f.get('text'),username:currentUser().username});store.save('posts',posts);render('comunidade')}};
 
