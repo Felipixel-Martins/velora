@@ -99,7 +99,11 @@ const views={
    <label>Nome do veículo<input name="name" required placeholder="Ex.: Meu projeto"></label>
    <div class="row"><label>Marca<input name="brand" placeholder="Marca"></label><label>Ano<input name="year" inputmode="numeric" placeholder="2026"></label></div>
    <button class="primary">Salvar na garagem</button></form>
-   ${cars.length?`<div class="grid">${cars.map(c=>`<article class="card"><h3>${esc(c.name)}</h3><p>${esc(c.brand)} ${esc(c.year)}</p></article>`).join('')}</div>`
+   ${cars.length?`<div class="grid">${cars.map(c=>`<article class="card"><h3>${esc(c.name)}</h3><p>Dono: Você · ${esc(c.brand)} ${esc(c.year)}</p>
+<div class="spec-row"><div><span>CV</span><br><b style="color:#7CFC00">${(c.mods||'').match(/Potência: ([^·]+)/)?.[1]||'—'}</b></div>
+<div><span>KGFM</span><br><b>${(c.mods||'').match(/Torque: ([^·]+)/)?.[1]||'—'}</b></div>
+<div><span>MODIFICAÇÕES</span><br><b style="color:#ff3b32">${c.mods?c.mods.split('·').length:0}</b></div></div>
+${c.mods?`<p style="color:#c9d1d9">🔧 ${esc(c.mods)}</p>`:''}</article>`).join('')}</div>`
    :empty('Sua garagem está vazia','Cadastre seu primeiro carro ou moto para começar seu banco de imagens e QR Code.')}</div>`}},
  lives:{label:'Velora Live',html:()=>`<h2 class="section-title">Lives de eventos</h2>
    <div class="tabs"><button class="active">Brasil</button><button>EUA</button></div>
@@ -270,7 +274,12 @@ Object.assign(views,{
   <button class="pill" onclick="render('lives')">Velora Live</button><button class="pill" onclick="render('eventos')">Ver eventos</button></div>
   <p><b style="color:#ff3b32">3</b> eventos no calendário &nbsp; <b style="color:#ff3b32">0</b> lives agora &nbsp; <b style="color:#ff3b32">${cars.length}</b> veículos na plataforma &nbsp; <b style="color:#ff3b32">0</b> clubes</p></section>`}},
  garagem:{label:'🚗 Garagem',html:()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Minha Garagem</h2>
-  <p style="color:#9aa3ae">${cars.length} veículo(s) seu(s) · cada um com página própria e QR Code individual</p>
+  <div class="garage-profile"><div><h3 style="font-size:2rem;margin:0">${esc(currentUser().name||currentUser().username||'Piloto VELORA')}</h3>
+<p style="color:#9aa3ae">@${esc(currentUser().username||'')} · ${esc(currentUser().city||'')} ${esc(currentUser().state||'')}</p>
+<div class="garage-stats"><div><b>${cars.length}</b><span>VEÍCULOS</span></div><div><b>0</b><span>EVENTOS</span></div><div><b>0</b><span>KM PERCORRIDOS</span></div></div></div>
+<div style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(location.origin+'/?perfil='+(currentUser().username||''))}" width="150" style="background:#fff;padding:8px;border-radius:14px">
+<p><button class="ghost" onclick="window.open('${location.origin}/?perfil=${currentUser().username||''}','_blank')">Compartilhar perfil</button></p></div></div>
+${pills(['Meus Carros','Estatísticas & Histórico','Galeria'])}<h3 style="font-size:1.6rem">COLEÇÃO DA GARAGEM</h3>
   <form class="card inline-form" id="car-form"><h3>Adicionar veículo</h3>
   <label>Nome do veículo<input name="name" required placeholder="Ex.: Meu projeto"></label>
   <div class="row"><label>Marca<input name="brand" placeholder="Marca"></label><label>Ano<input name="year" placeholder="2026"></label></div>
