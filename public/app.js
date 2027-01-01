@@ -232,7 +232,7 @@ window.vehicleMenu=n=>{const c=store.data('vehicles',[]).find(x=>x.name===n);if(
  el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:grid;place-items:center;padding:20px';
  el.innerHTML=`<div class="card" style="max-width:360px;width:100%"><h3>${esc(c.name)}</h3>
  <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove();editVehicle('${n}')">Editar Editar</button></p>
- <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove();deleteVehicle('${n}')">Excluir Excluir</button></p>
+ <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove();deleteVehicle('${n}')">Excluir</button></p>
  <p><button class="ghost" style="width:100%" onclick="setQrTarget('${n}','carro')">QR → Veículo</button></p>
  <p><button class="ghost" style="width:100%" onclick="setQrTarget('${n}','perfil')">QR → Perfil</button></p>
  <p><button class="primary" onclick="downloadQr('${n}')"> Baixar cartão QR</button></p>
