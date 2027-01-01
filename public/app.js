@@ -123,8 +123,8 @@ function empty(t,p){return `<div class="card empty"><img src="brand/velora.svg" 
 window.render=function(name){$('#view').innerHTML=views[name].html();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
   const car=$('#car-form');if(car)car.onsubmit=e=>{e.preventDefault();const f=new FormData(car);const cars=store.data('vehicles',[]);
-    const file=f.get('photo');const save=async photo=>{const spec=[['Motor','motor'],['Potência','hp'],['Torque','torque'],['Câmbio','cambio'],['Rodas','rodas'],['Pneus','pneus'],['Suspensão','suspensao'],['Freios','freios'],['Volante','volante'],['Bancos e cintos','bancos'],['Escape','escape'],['Turbo/preparação','turbo'],['Outras modificações','mods']].filter(x=>f.get(x[1])).map(x=>x[0]+': '+f.get(x[1])).join(' · ');const v={name:f.get('name'),brand:f.get('brand'),year:f.get('year'),photo,mods:spec,price:f.get('price')};cars.push(v);store.save('vehicles',cars);try{const uid=localStorage.getItem('velora_sb_uid');if(uid&&sbToken())await sbFetch('/rest/v1/vehicles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:uid,username:currentUser().username,name:v.name,brand:v.brand,year:v.year,photo_url:photo&&photo.length<900000?photo:null,mods:v.mods||null,price:v.price||null})})}catch(e){}render('garagem')};
-    if(file&&file.size){const r=new FileReader();r.onload=()=>save(r.result);r.readAsDataURL(file)}else save('')};
+    const file=f.get('photo');const save=async photo=>{const spec=[['Motor','motor'],['Potência','hp'],['Torque','torque'],['Câmbio','cambio'],['Rodas','rodas'],['Pneus','pneus'],['Suspensão','suspensao'],['Freios','freios'],['Volante','volante'],['Bancos e cintos','bancos'],['Escape','escape'],['Turbo/preparação','turbo'],['Outras modificações','mods']].filter(x=>f.get(x[1])).map(x=>x[0]+': '+f.get(x[1])).join(' · ');const v={name:f.get('name'),brand:f.get('brand'),year:f.get('year'),photo:Array.isArray(photo)?photo[0]:photo,photos:Array.isArray(photo)?photo:[photo].filter(Boolean),mods:spec,price:f.get('price')};cars.push(v);store.save('vehicles',cars);try{const uid=localStorage.getItem('velora_sb_uid');if(uid&&sbToken())await sbFetch('/rest/v1/vehicles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:uid,username:currentUser().username,name:v.name,brand:v.brand,year:v.year,photo_url:v.photo&&v.photo.length<900000?v.photo:null,mods:v.mods||null,price:v.price||null})})}catch(e){}render('garagem')};
+    const files=f.getAll('photo').filter(x=>x&&x.size);if(files.length){Promise.all(files.map(x=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(x)}))).then(save)}else save('')};
   const moment=$('#moment-form');if(moment)moment.onsubmit=e=>{e.preventDefault();const f=new FormData(moment);const m=store.data('momentos',[]);
     m.unshift({text:f.get('text'),username:currentUser().username});store.save('momentos',m);render('momentos')};
   const ad=$('#ad-form');if(ad)ad.onsubmit=e=>{e.preventDefault();const f=new FormData(ad);const ads=store.data('ads',[]);
@@ -211,8 +211,11 @@ Object.assign(views,{
 });
 function vehicleCard(c){const n=c.name.replace(/'/g,'');
  return `<article class="card" onclick="openVehicle('${n}')" style="cursor:pointer;padding:0;overflow:hidden">
- ${c.photo?`<div style="position:relative"><img class="vehicle-photo" src="${c.photo}" alt="${esc(c.name)}" style="border-radius:0">
+ ${c.photo?`<div style="position:relative"><img class="vehicle-photo" id="carimg-${n}" src="${(c.photos&&c.photos[0])||c.photo}" alt="${esc(c.name)}" style="border-radius:0">
  <span class="stage-badge">VELORA</span>
+ ${(c.photos&&c.photos.length>1)?`<button class="ghost" style="position:absolute;left:10px;top:45%;width:auto;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.65)" onclick="event.stopPropagation();carSlide('${n}',-1)">‹</button>
+ <button class="ghost" style="position:absolute;right:10px;top:45%;width:auto;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.65)" onclick="event.stopPropagation();carSlide('${n}',1)">›</button>
+ <span style="position:absolute;bottom:10px;right:12px;background:rgba(0,0,0,.65);padding:3px 10px;border-radius:99px;font-size:.8rem">📷 ${c.photos.length}</span>`:''}
  <button class="ghost" style="position:absolute;top:12px;left:12px;width:auto;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.65)" onclick="event.stopPropagation();vehicleMenu('${n}')">•••</button></div>`:''}
  <div style="padding:20px"><h3>${esc(c.name)}</h3><p style="color:#9aa3ae">Dono: Você · ${esc(c.brand||'')} ${esc(c.year||'')}</p>
  <div class="spec-row"><div><span>CV</span><br><b style="color:#7CFC00">${(c.mods||'').match(/Potência: ([^·]+)/)?.[1]||'—'}</b></div>
@@ -238,7 +241,7 @@ views.garagem.html=()=>{const cars=store.data('vehicles',[]);return `<h2 class="
  <form class="card inline-form" id="car-form"><h3>Adicionar veículo</h3>
  <label>Nome do veículo<input name="name" required placeholder="Ex.: Meu projeto"></label>
  <div class="row"><label>Marca<input name="brand" placeholder="Marca"></label><label>Ano<input name="year" inputmode="numeric" placeholder="2026"></label></div>
- <label>Foto do veículo<input name="photo" type="file" accept="image/*"></label>
+ <label>Fotos do veículo (pode escolher várias)<input name="photo" type="file" accept="image/*" multiple></label>
  <button class="primary">Salvar na garagem</button></form>
  ${cars.length?`<div class="grid">${cars.map(c=>vehicleCard(c)).join('')}</div>`:empty('Sua garagem está vazia','Cadastre seu primeiro carro ou moto para começar seu banco de imagens e QR Code.')}`};
 views.marketplace.html=()=>{const ads=store.data('ads',[]);return `<h2 class="section-title">Marketplace</h2>
@@ -312,7 +315,7 @@ ${pills(['Meus Carros','Estatísticas & Histórico','Galeria'])}<div style="disp
   <div class="row"><label>Escape<input name="escape" placeholder="Inox 3 polegadas"></label><label>Turbo / preparação<input name="turbo" placeholder="Turbina, intercooler, mapa"></label></div>
   <label>Outras modificações<textarea name="mods" placeholder="Som, aerodinâmica, interior, pintura, tudo do projeto..."></textarea></label>
   <label>Preço de venda (se estiver à venda)<input name="price" placeholder="Ex.: R$ 85.000"></label>
-  <label>Foto do veículo<input name="photo" type="file" accept="image/*"></label>
+  <label>Fotos do veículo (pode escolher várias)<input name="photo" type="file" accept="image/*" multiple></label>
   <button class="primary">+ Adicionar veículo</button></form>
   ${cars.length?`<div class="grid">${cars.map(c=>vehicleCard(c)).join('')}</div>`
   :empty('Sua garagem está vazia','Cadastre seu carro, moto, clássico ou projeto: ficha técnica completa, galeria, QR Code para adesivo e opção de colocar à venda.')}
@@ -679,9 +682,13 @@ window.openVehicle=name=>{const c=store.data('vehicles',[]).find(x=>x.name===nam
  <div class="spec-row"><div><span>CV</span><br><b style="color:#7CFC00">${(c.mods||'').match(/Potência: ([^·]+)/)?.[1]||'—'}</b></div>
  <div><span>KGFM</span><br><b>${(c.mods||'').match(/Torque: ([^·]+)/)?.[1]||'—'}</b></div>
  <div><span>PREÇO</span><br><b style="color:#ff3b32">${esc(c.price||'—')}</b></div></div>
- <div class="dyno"><h4>⚡ LISTA DE MODIFICAÇÕES</h4><div class="mods-grid">${(c.mods||'Sem modificações cadastradas').split('·').map(m=>`<div>● ${esc(m.trim())}</div>`).join('')}</div></div>
+ <div class="dyno"><h4>⚡ LISTA DE MODIFICAÇÕES</h4><div class="mods-grid">${(c.mods||'').split('·').filter(Boolean).map(m=>{const i=m.indexOf(':');return `<div style="background:#12161d;border:1px solid #232d39;border-radius:14px;padding:14px"><span style="color:#ff6b61;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase">${esc(m.slice(0,i).trim())}</span><br><b style="font-size:1.1rem">${esc(m.slice(i+1).trim())}</b></div>`}).join('')||'<p>Sem modificações cadastradas</p>'}</div></div>
  <div class="dyno"><h4>QR CODE DESTE VEÍCULO</h4><img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(target)}" width="180" style="background:#fff;padding:8px;border-radius:14px">
  <p><button class="primary" onclick="downloadQr('${c.name.replace(/'/g,'')}')">⬇ Baixar cartão QR para imprimir</button>
  <button class="ghost" onclick="navigator.share?navigator.share({url:'${target}'}):navigator.clipboard.writeText('${target}')">Compartilhar</button></p></div>
  <div class="dyno"><h4>COMENTÁRIOS</h4><p style="color:#9aa3ae">Entre na VELORA para comentar neste projeto.</p></div></div>`;
  document.body.appendChild(el)};
+
+window.carSlide=(n,d)=>{const c=store.data('vehicles',[]).find(x=>x.name===n);if(!c||!c.photos)return;
+ window._slide=window._slide||{};let i=((window._slide[n]||0)+d+c.photos.length)%c.photos.length;window._slide[n]=i;
+ const img=document.getElementById('carimg-'+n);if(img)img.src=c.photos[i]};
