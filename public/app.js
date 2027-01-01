@@ -223,8 +223,8 @@ function vehicleCard(c){const n=c.name.replace(/'/g,'');
  <div><span>KGFM</span><br><b>${(c.mods||'').match(/Torque: ([^·]+)/)?.[1]||'—'}</b></div>
  <div><span>MODS</span><br><b style="color:#ff3b32">${c.mods?c.mods.split('·').length:0}</b></div></div>
  <div style="display:flex;gap:22px;align-items:center;border-top:1px solid #232d39;padding-top:14px">
- <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();likeVehicle('${n}',this)"> <span id="likes-${n}">0</span></button>
- <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();openVehicle('${n}')">◐ <span id="comments-${n}">0</span></button>
+ <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();likeVehicle('${n}',this)">♥ <span id="likes-${n}">0</span></button>
+ <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();openVehicle('${n}')">💬 <span id="comments-${n}">0</span></button>
  <button class="ghost" style="width:auto;border:0;background:none;margin-left:auto" onclick="event.stopPropagation();navigator.share?navigator.share({url:location.origin+'/?carro=${encodeURIComponent(c.name)}'}):navigator.clipboard.writeText(location.origin+'/?carro=${encodeURIComponent(c.name)}')">↗ Compartilhar</button>
  </div></div></article>`}
 window.vehicleMenu=n=>{const c=store.data('vehicles',[]).find(x=>x.name===n);if(!c)return;
