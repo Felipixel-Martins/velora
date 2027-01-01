@@ -731,3 +731,5 @@ window.toggleMic=()=>{if(window._lkRoom)window._lkRoom.localParticipant.setMicro
 window.toggleCam=()=>{if(window._lkRoom)window._lkRoom.localParticipant.setCameraEnabled(!window._lkRoom.localParticipant.isCameraEnabled)};
 window.endLive=()=>{if(window._lkRoom)window._lkRoom.disconnect();const v=document.getElementById('ls-video');if(v&&v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());alert('Live encerrada')};
 window.sendChat=()=>{const i=document.getElementById('ls-msg');if(!i.value)return;const msg='<b>'+(currentUser().username||'Você')+':</b> '+i.value;document.getElementById('ls-chat').innerHTML+='<p>'+msg+'</p>';if(window._lkRoom)window._lkRoom.localParticipant.publishData(new TextEncoder().encode(msg),{reliable:true});i.value=''};
+const _origRender=window.render;
+window.render=function(name){_origRender(name);if(name==='lives')loadYtLives()};
