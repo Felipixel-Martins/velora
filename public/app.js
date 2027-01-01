@@ -680,7 +680,10 @@ window.openVehicle=name=>{const c=store.data('vehicles',[]).find(x=>x.name===nam
  const el=document.createElement('div');el.id='vehicle-detail';
  el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:999;overflow:auto;padding:28px';
  el.innerHTML=`<button class="ghost" onclick="document.getElementById('vehicle-detail').remove()">← Voltar</button>
- <div style="max-width:980px;margin:20px auto">${c.photo?`<img src="${c.photo}" style="width:100%;border-radius:24px">`:''}
+ <div style="max-width:980px;margin:20px auto">${c.photo?`<div style="position:relative"><img id="detail-img" src="${(c.photos&&c.photos[0])||c.photo}" style="width:100%;border-radius:24px">
+ ${(c.photos&&c.photos.length>1)?`<button class="ghost" style="position:absolute;left:14px;top:45%;width:auto;padding:10px 16px;border-radius:99px;background:rgba(0,0,0,.65)" onclick="detailSlide('${c.name.replace(/'/g,'')}',-1)">‹</button>
+ <button class="ghost" style="position:absolute;right:14px;top:45%;width:auto;padding:10px 16px;border-radius:99px;background:rgba(0,0,0,.65)" onclick="detailSlide('${c.name.replace(/'/g,'')}',1)">›</button>
+ <span id="detail-count" style="position:absolute;bottom:14px;right:16px;background:rgba(0,0,0,.65);padding:4px 12px;border-radius:99px">1/${c.photos.length}</span>`:''}</div>`:''}
  <h2 style="font-size:2.6rem;text-transform:uppercase">${esc(c.name)}</h2><p>Dono: Você · ${esc(c.brand||'')} ${esc(c.year||'')}</p>
  <div class="spec-row"><div><span>CV</span><br><b style="color:#7CFC00">${(c.mods||'').match(/Potência: ([^·]+)/)?.[1]||'—'}</b></div>
  <div><span>KGFM</span><br><b>${(c.mods||'').match(/Torque: ([^·]+)/)?.[1]||'—'}</b></div>
@@ -782,3 +785,7 @@ loadCloudVehicles=async function(){await _loadCloudVehicles();
  const i=local.findIndex(v=>v.name==='Civic VTi'||v.name==='VTI Honda 98');
  if(i>=0){local[i]={...local[i],...CIVIC,photo:local[i].photo,photos:local[i].photos};store.save('vehicles',local)}
  else if((currentUser()||{}).username==='felipe.gios'){local.unshift(CIVIC);store.save('vehicles',local)}};
+window.detailSlide=(n,d)=>{const c=store.data('vehicles',[]).find(x=>x.name===n)||(window._allVehicles||[]).find(x=>x.name===n);if(!c||!c.photos)return;
+ window._dslide=window._dslide||{};let i=((window._dslide[n]||0)+d+c.photos.length)%c.photos.length;window._dslide[n]=i;
+ const img=document.getElementById('detail-img');if(img)img.src=c.photos[i];
+ const ct=document.getElementById('detail-count');if(ct)ct.textContent=(i+1)+'/'+c.photos.length};
