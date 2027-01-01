@@ -209,11 +209,31 @@ Object.assign(views,{
   <button class="ghost" onclick="Object.keys(localStorage).filter(k=>k.startsWith('velora_')).forEach(k=>localStorage.removeItem(k));location.reload()">Apagar dados locais</button></article>
   <article class="card"><h3>Integrações</h3><p>Google, Supabase, LiveKit e push estão documentados no README do repositório, aguardando credenciais.</p></article></div>`}
 });
-function vehicleCard(c){const target=c.qrTarget==='perfil'?location.origin+'/?perfil='+encodeURIComponent((store.data('user',{})||{}).username||''):location.origin+'/?carro='+encodeURIComponent(c.name);const qr='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(target);
- return `<article class="card" onclick="openVehicle('${c.name.replace(/'/g,'')}')" style="cursor:pointer"><h3>${esc(c.name)}</h3><p>${esc(c.brand)} ${esc(c.year)}</p>
- ${c.photo?`<div style="position:relative"><img class="vehicle-photo" src="${c.photo}" alt="${esc(c.name)}"><span class="stage-badge">VELORA</span></div>`:''}
- <p><img src="${qr}" alt="QR Code do veículo" width="120" height="120" style="background:#fff;padding:6px;border-radius:10px"></p>
- <p class="hint">QR Code aponta para: <b>${c.qrTarget==='perfil'?'meu perfil':'este veículo'}</b></p><button class="ghost" onclick="editVehicle('${c.name.replace(/'/g,'')}')">✏️ Editar</button><button class="ghost" onclick="deleteVehicle('${c.name.replace(/'/g,'')}')">🗑️ Excluir</button><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','carro')">QR → Veículo</button><button class="ghost" onclick="setQrTarget('${c.name.replace(/'/g,'')}','perfil')">QR → Perfil</button><button class="primary" onclick="downloadQr('${c.name.replace(/'/g,'')}')">⬇ Baixar cartão QR para imprimir</button></article>`}
+function vehicleCard(c){const n=c.name.replace(/'/g,'');
+ return `<article class="card" onclick="openVehicle('${n}')" style="cursor:pointer;padding:0;overflow:hidden">
+ ${c.photo?`<div style="position:relative"><img class="vehicle-photo" src="${c.photo}" alt="${esc(c.name)}" style="border-radius:0">
+ <span class="stage-badge">VELORA</span>
+ <button class="ghost" style="position:absolute;top:12px;left:12px;width:auto;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.65)" onclick="event.stopPropagation();vehicleMenu('${n}')">•••</button></div>`:''}
+ <div style="padding:20px"><h3>${esc(c.name)}</h3><p style="color:#9aa3ae">Dono: Você · ${esc(c.brand||'')} ${esc(c.year||'')}</p>
+ <div class="spec-row"><div><span>CV</span><br><b style="color:#7CFC00">${(c.mods||'').match(/Potência: ([^·]+)/)?.[1]||'—'}</b></div>
+ <div><span>KGFM</span><br><b>${(c.mods||'').match(/Torque: ([^·]+)/)?.[1]||'—'}</b></div>
+ <div><span>MODS</span><br><b style="color:#ff3b32">${c.mods?c.mods.split('·').length:0}</b></div></div>
+ <div style="display:flex;gap:22px;align-items:center;border-top:1px solid #232d39;padding-top:14px">
+ <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();this.textContent='❤️ 1'">♡ 0</button>
+ <button class="ghost" style="width:auto;border:0;background:none" onclick="event.stopPropagation();openVehicle('${n}')">💬 0</button>
+ <button class="ghost" style="width:auto;border:0;background:none;margin-left:auto" onclick="event.stopPropagation();navigator.share?navigator.share({url:location.origin+'/?carro=${encodeURIComponent(c.name)}'}):navigator.clipboard.writeText(location.origin+'/?carro=${encodeURIComponent(c.name)}')">↗ Compartilhar</button>
+ </div></div></article>`}
+window.vehicleMenu=n=>{const c=store.data('vehicles',[]).find(x=>x.name===n);if(!c)return;
+ const el=document.createElement('div');el.id='vehicle-menu';
+ el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:grid;place-items:center;padding:20px';
+ el.innerHTML=`<div class="card" style="max-width:360px;width:100%"><h3>${esc(c.name)}</h3>
+ <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove();editVehicle('${n}')">✏️ Editar</button></p>
+ <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove();deleteVehicle('${n}')">🗑️ Excluir</button></p>
+ <p><button class="ghost" style="width:100%" onclick="setQrTarget('${n}','carro')">QR → Veículo</button></p>
+ <p><button class="ghost" style="width:100%" onclick="setQrTarget('${n}','perfil')">QR → Perfil</button></p>
+ <p><button class="primary" onclick="downloadQr('${n}')">⬇ Baixar cartão QR</button></p>
+ <p><button class="ghost" style="width:100%" onclick="document.getElementById('vehicle-menu').remove()">Fechar</button></p></div>`;
+ document.body.appendChild(el)};
 views.garagem.html=()=>{const cars=store.data('vehicles',[]);return `<h2 class="section-title">Minha Garagem</h2>
  <form class="card inline-form" id="car-form"><h3>Adicionar veículo</h3>
  <label>Nome do veículo<input name="name" required placeholder="Ex.: Meu projeto"></label>
