@@ -80,7 +80,7 @@ $('#form-login').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.ta
    const user={name:p.name,username:p.username,email,city:p.city||'',state:p.state||''};
    const users=store.users().filter(x=>x.username!==user.username);users.push(user);store.saveUsers(users);
    localStorage.setItem('velora_session',user.username);showApp()}
-  catch(err){$('#login-error').textContent=err.message}};
+  catch(err){$('#login-error').textContent=err.message.includes('Invalid login')?'E-mail ou senha incorretos. Confira e tente de novo.':err.message}};
 $('#logout').onclick=()=>{localStorage.removeItem('velora_session');localStorage.removeItem('velora_sb_token');localStorage.removeItem('velora_sb_uid');location.reload()};
 
 const views={
