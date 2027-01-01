@@ -309,3 +309,14 @@ input[type=file]:hover{border-color:#e10600}
 .spec-row{display:grid;grid-template-columns:1fr 1fr 1fr;background:#12161d;border-radius:14px;padding:14px;margin:14px 0;text-align:center}
 .spec-row b{font-size:1.5rem}.spec-row span{color:#9aa3ae;font-size:.75rem;letter-spacing:.1em}
 .stage-badge{position:absolute;top:14px;right:14px;background:#000a;border:1px solid #e10600;color:#ff6b61;padding:5px 12px;border-radius:8px;font-weight:800}
+body{background:radial-gradient(1000px 500px at 80% -10%,rgba(225,6,0,.14),transparent),#050607}
+.card{background:linear-gradient(180deg,#12161d,#0a0d12);border:1px solid #232d39;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.card h3{font-size:1.45rem;letter-spacing:.02em;text-transform:uppercase}
+.card img{border-radius:16px}
+.garage-profile{background:linear-gradient(120deg,#12161d,#07090d);border-radius:28px;padding:36px}
+.garage-profile h3{letter-spacing:.04em;text-transform:uppercase}
+.section-title{font-size:2.2rem;letter-spacing:-.02em;text-transform:uppercase}
+button.primary{border-radius:14px;padding:13px 22px;font-weight:800}
+button.ghost{border-radius:14px;padding:11px 18px}
+input,textarea,select{background:#0d1117;border:1px solid #2a3442;border-radius:14px;padding:13px 16px;color:#fff}
+.pill{border-radius:12px;padding:10px 18px;font-weight:700}
