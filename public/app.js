@@ -395,7 +395,7 @@ window.sendChat=()=>{const i=document.getElementById('ls-msg');if(!i.value)retur
   <button class="ghost" onclick="window.open('${waze(e.place)}','_blank')">Waze</button></article>`).join('')}</div>`},
  livemap:{label:' Live Map',html:()=>`<h2 class="section-title">Live Map</h2>
   <p style="color:#9aa3ae">A VELORA girando: lives com localização compartilhada e eventos confirmados.</p>
-  ${pills(['Transmissões ao vivo','Eventos','Mapa 2D'])}<div class="globe"></div>
+  ${pills(['Transmissões ao vivo','Eventos','Mapa 2D'])}<div class="globe"><button class="globe-pin" style="left:38%;top:62%" title="Brasil" onclick="render('eventos')"></button><button class="globe-pin" style="left:24%;top:34%" title="EUA" onclick="render('eventos')"></button></div>
   <p style="text-align:center;color:#9aa3ae">3 eventos confirmados no mapa · 0 lives agora</p>`},
  comunidade:{label:' Comunidade',html:()=>{const posts=store.data('posts',[]);return `<h2 class="section-title">Comunidade</h2>
   <p style="color:#9aa3ae">Feed de quem vive carros e motos — ordenado por relevância e seus interesses</p>
