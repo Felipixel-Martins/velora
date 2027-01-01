@@ -327,3 +327,5 @@ input,textarea,select{background:#0d1117;border:1px solid #2a3442;border-radius:
 .garage-profile{align-items:flex-start}
 #car-form{max-width:980px;margin:24px 0}
 #car-form[hidden]{display:none!important}
+.grid{grid-template-columns:repeat(auto-fill,minmax(280px,360px))}
+.vehicle-photo{aspect-ratio:16/9}
