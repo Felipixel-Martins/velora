@@ -389,3 +389,4 @@ body:has(#auth:not([hidden])) .app{display:none!important}
 .panel h2{margin:0 0 10px;font-size:1.25rem}
 .panel label{margin:8px 0!important}
 }
+#auth[hidden]{display:none!important}
